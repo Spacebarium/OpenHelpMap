@@ -1,0 +1,17 @@
+.orangeButton {
+  background-color: #f19116; /* The specific orange from the prototype */
+  color: #ffffff;            /* White text */
+  width: 100%;               /* Buttons take full width of the form */
+  padding: 14px 0;           /* Vertical thickness */
+  border: none;              /* No outline border */
+  border-radius: 25px;       /* Makes it "Pill-shaped" like the UI design */
+  font-size: 16px;
+  font-weight: 600;          /* Semi-bold text */
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  margin-bottom: 12px;       /* Space between buttons */
+}
+
+.orangeButton:hover {
+  background-color: #d98214; /* Slightly darker on hover */
+}
