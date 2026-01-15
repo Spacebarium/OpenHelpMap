@@ -6,8 +6,8 @@ A volunteer-donor coordination platform connecting people who need help with tho
 ## Getting Started
 
 ### 1. Clone the Repository
-    git clone https://github.com/Spacebarium/artifact-simulator.git
-    cd OpenHelpMap
+    git clone https://github.com/Spacebarium/open-help-map.git
+    cd open-help-map
 
 ### 2. Install Dependencies
     npm install
