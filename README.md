@@ -1,66 +1,96 @@
 # OpenHelpMap — Capstone (Group 54)
 
-A volunteer-donor coordination platform connecting people who need help with those who can provide it via an interactive map.
+An AI-assisted volunteer-donor coordination platform connecting people who need help with those who can provide it via an interactive map.
 
 
 ## Getting Started
 
-### 1. Clone the Repository
-    git clone https://github.com/Spacebarium/artifact-simulator.git
-    cd OpenHelpMap
+### 1. Prerequisites
+You must have the Supabase CLI installed (via npx) to generate types.
+```
+node -v
+```
 
-### 2. Install Dependencies
-    npm install
+### 2. Clone and Install
+```bash
+git clone https://github.com/Spacebarium/open-help-map.git
+cd open-help-map
+npm install
+```
 
-### 3. Run the Development Server
-    npm run dev
+### 3. Environmental Variables
+There are two `.env` files to separate local development from production: `.env.development` and `.env.production`. Just grab the required info from the Supabase yourself, you have the login after all.
 
-the app should now be running on your localhost
+```toml
+VITE_SUPABASE_URL="https://[dev/prod project id].supabase.co"
+VITE_SUPABASE_ANON_KEY="[dev/prod publishable key]"
+```
+
+### 4. Run the App
+```bash
+npm run dev
+```
+It will be available at http://localhost:5173
 
 
 ## Tech Stack
 
 * **Frontend**: React (Vite) + TypeScript
-* **Styling**: CSS Modules (Standard CSS scoped to components)
-* **Database & Auth**: Supabase
+* **Styling**: CSS Modules (Scoped per component)
+* **Database**: Supabase (PostgreSQL + PostGIS + pgvector)
+* **Backend**: Supabase Edge Functions (Deno/TypeScript)
 * **Maps**: Leaflet + React-Leaflet
-* **Icons**: Lucide React
+* **State**: React Context + Custom Hooks
 
 
 ## Project Structure
 
-| Folder | Purpose | Example |
-| :--- | :--- | :--- |
-| **`assets/`** | Static images and global files | `logo.png`, `map-marker.svg` |
-| **`components/`** | Reusable UI elements (No business logic) | `Button`, `Navbar`, `TaskCard` |
-| **`contexts/`** | Global state providers | `AuthContext` (User session), `ToastContext` |
-| **`hooks/`** | Reusable logic & data fetching | `useAuth`, `useGetRequests`, `useGeoLocation` |
-| **`pages/`** | Full application screens (Routes) | `Login`, `Map`, `Dashboard` |
-| **`services/`** | External API configuration (No React UI) | `supabaseClient.ts` |
-| **`styles/`** | Global design system | `index.css` (Variables), `reset.css` |
-| **`types/`** | TypeScript interfaces | `database.types.ts` |
+| Path | Description |
+| --- | --- |
+| **`src/contexts/`** | Global Providers (`AuthContext`) |
+| **`src/hooks/`** | Logic & Data Fetching (`useRequests`, `useAuth`) |
+| **`src/layouts/`** | Page wrappers (`AppLayout`) |
+| **`src/pages/`** | Full Screens (`MapHome`, `Dashboard`, `Login`) |
+| **`src/services/`** | API Configuration (`supabase.ts`) |
+| **`src/utils/`** | Helpers (`mapUtils`, `mapIcons`) |
+| **`supabase/functions/`** | AI Backend (`parse-request`, `embed-request`) |
+
+### Component Map
+
+* **Map Gadgets:** `src/components/map/`
+    * `MapPin` (red/blue markers)
+    * `LocationPicker` (draggable pin for forms)
+    * `FilterBar` (floating UI)
+    * `PinPopup` (action bubble)
+
+* **Dashboard Tabs:** `src/components/dashboard/`
+    * `ActivityTab` (active missions/tasks/wtv)
+    * `RequestTab` / `OffersTab` (management views)
 
 
-## Important Workflow Rules
+## AI Workflow
 
-**1. Branching Strategy**
-* please **never** push directly to main; it is protected
-* create a new branch for every task like:
-        
-        git checkout -b feat/login-page (For new features)
+We will use **Supabase Edge Functions** for AI tasks
 
-**2. CSS Guidelines**
-* no global css
-* use css modules for everything
-* name your files `styles.modules.css` inside the component folder
-* use variables from `src/styles/index.css` for colours (well they don't exist yet)
+* **Magic Form (`parse-request`):**
+    * User types "Flood help needed in Subang"
+    * AI converts to JSON: `{ category: "rescue", urgency: "high" }`
 
-**3. Committing**
-* write clear commit messages kthx
+* **Smart Matching:**
+    * For now, it's just some heuristic scoring like: `(Urgency * 10) - (Distance KM).
+    * *(future)* Vector Search using `embedding` columns
 
 
-## Environment Variables
+## Workflow Rules
 
-you will need a `.env` file in the root directory to connect to Supabase
+1. **Branching:**
+    * `main` is protected
+    * New feature: `git checkout -b feat/dashboard-tabs`
+    * Bugfix: `git checkout -b fix/map-crash`
 
-on god **do not** commit your `.env` file to GitHub
+2. **Styling:**
+    * Use **CSS Modules** (`styles.module.css`) co-located with components
+    * No global CSS except for resets
+
+3. **Commits:**
+    * Be descriptive. "Fixed map pin bug" > "Fix"
