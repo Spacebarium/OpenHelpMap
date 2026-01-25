@@ -1,11 +1,19 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import Map from "./pages/MapHome/index.tsx";
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App.tsx";
+// import "./index.css";
+import { AuthProvider } from "./contexts/AuthProvider.tsx";
 
-createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-        <Map />
-    </StrictMode>,
+const rootElement = document.getElementById("root");
+
+if (!rootElement) {
+    throw new Error("Could not find root element. Check index.html");
+}
+
+ReactDOM.createRoot(rootElement).render(
+    <React.StrictMode>
+        <AuthProvider>
+            <App />
+        </AuthProvider>
+    </React.StrictMode>,
 );
-
-console.log("Current Database URL:", import.meta.env.VITE_SUPABASE_URL);
