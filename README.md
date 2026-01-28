@@ -6,9 +6,10 @@ An AI-assisted volunteer-donor coordination platform connecting people who need 
 ## Getting Started
 
 ### 1. Prerequisites
-You must have the Supabase CLI installed (via npx) to generate types.
-```
+You must have Node.js and Git installed.
+```bash
 node -v
+git --version
 ```
 
 ### 2. Clone and Install
@@ -19,7 +20,7 @@ npm install
 ```
 
 ### 3. Environmental Variables
-There are two `.env` files to separate local development from production: `.env.development` and `.env.production`. Just grab the required info from the Supabase yourself, you have the login after all.
+There are two `.env` files to separate local development from production: `.env.development` and `.env.production`. Grab the info from the Discord.
 
 ```toml
 VITE_SUPABASE_URL="https://[dev/prod project id].supabase.co"
@@ -84,7 +85,7 @@ We will use **Supabase Edge Functions** for AI tasks
 ## Workflow Rules
 
 1. **Branching:**
-    * `main` is protected
+    * `main` is protected, don't pull-request to here, pr to `dev`
     * New feature: `git checkout -b feat/dashboard-tabs`
     * Bugfix: `git checkout -b fix/map-crash`
 
