@@ -1,34 +1,47 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-// import Login from "./pages/Login/Login"; 
-import Register from "./pages/Register/Register"; 
+// Layouts
+// import AppLayout from "./layouts/AppLayout";
+// import AuthLayout from "./layouts/AuthLayout";
+
+// Components
+import ProtectedRoute from "./components/ProtectedRoute"; // The Bouncer
+
+// Pages (Ensure these exist or use placeholders)
+// import Login from "./pages/Login";
+import Register from "./pages/Register/Register";
+// import MapPage from "./pages/Map/MapPage"; // The default "Home"
+// import ProfilePage from "./pages/Profile/ProfilePage";
 
 function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        {/* --- Public Routes --- */}
-        {/* <Route path="/login" element={<Login />} /> */}
-        <Route path="/register" element={<Register />} />
+    return (
+        <BrowserRouter>
+            <Routes>
+                {/* --- PUBLIC ZONE (Login/Register) --- */}
+                {/* <Route element={<AuthLayout />}> */}
+                {/* <Route path="/login" element={<Login />} /> */}
+                <Route path="/register" element={<Register />} />
+                {/* </Route> */}
 
-        {/* --- Dashboard (Placeholder for now) --- */}
-        <Route path="/" element={
-            <div style={{ padding: '2rem' }}>
-                <h1>Dashboard Placeholder</h1>
-                <p>Welcome to the crisis relief app.</p>
-            </div>
-        } />
+                {/* --- PRIVATE ZONE (The App) --- */}
+                {/* 1. Check if Logged In */}
+                <Route element={<ProtectedRoute />}>
+                    {/* 2. Apply the "Mobile Simulator" Shell */}
+                    {/* <Route element={<AppLayout />}> */}
 
-        {/* --- 404 Catch-All (Fixes the "White Screen" confusion) --- */}
-        <Route path="*" element={
-            <div style={{ padding: '2rem', color: 'red' }}>
-                <h1>404: Page Not Found</h1>
-                <p>No route exists for this URL.</p>
-            </div>
-        } />
-      </Routes>
-    </BrowserRouter>
-  );
+                    {/* 3. Render the Page */}
+                    {/* <Route path="/" element={<MapPage />} />  Default Home */}
+                    {/* <Route path="/profile" element={<ProfilePage />} /> */}
+                    {/* <Route path="/create" element={<CreatePage />} /> */}
+
+                    {/* </Route> */}
+                </Route>
+
+                {/* --- 404 CATCH-ALL --- */}
+                <Route path="*" element={<div>404: Page Not Found</div>} />
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;
