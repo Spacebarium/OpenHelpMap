@@ -51,7 +51,7 @@ export default function Register() {
     return (
         <div>
             <h2>Create Account</h2>
-            <p>Join the Crisis Relief Network</p>
+            <p>Join OpenHelpMap</p>
 
             {error && <div style={{ color: "red" }}>{error}</div>}
 
