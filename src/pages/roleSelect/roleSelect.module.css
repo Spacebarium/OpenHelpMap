@@ -1,0 +1,99 @@
+.roleContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+.title {
+  color: #053305; /* Dark green from prototype */
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin-bottom: 0.2rem;
+}
+
+.subtitle {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 3rem;
+}
+
+.buttonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.providerBtn, .beneficiaryBtn {
+  width: 100%;
+  padding: 18px;
+  border-radius: 35px;
+  border: none;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.1s;
+}
+
+.providerBtn {
+  background-color: #4A90E2; /* Blue color */
+}
+
+.beneficiaryBtn {
+  background-color: #E02020; /* Red color */
+}
+
+.providerBtn:active, .beneficiaryBtn:active {
+  transform: scale(0.98);
+}
+
+/* Pop-up Overlay (Darkened Background) */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6); /* Semi-transparent black */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* The White Box */
+.modalContent {
+  background-color: #bbbbbb; /* Grayish box from your screenshot */
+  padding: 40px 30px;
+  border-radius: 40px;
+  text-align: center;
+  width: 80%;
+  max-width: 300px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.modalTitle {
+  color: #000;
+  margin-bottom: 25px;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.loginNowBtn {
+  background: rgba(255, 255, 255, 0.2); /* Subtle button background */
+  border: none;
+  color: #007AFF; /* iOS-style Blue */
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 10px 20px;
+  border-radius: 20px;
+  width: 100%;
+}
+
+.loginNowBtn:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,39 @@
+.appContainer {
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* Lock height to device screen */
+  width: 100vw;
+  overflow: hidden; /* Prevent the outer container from scrolling */
+}
+
+.mainContent {
+  flex: 1; /* Takes up all available space between top/bottom */
+  overflow-y: auto; /* Only the content scrolls, not the whole app */
+  position: relative;
+}
+
+.bottomNav {
+  height: 70px;
+  background-color: #ffffff;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding-bottom: env(safe-area-inset-bottom); /* Fix for iPhone notch/home bar */
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+  z-index: 100;
+}
+
+.navItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #757575;
+  cursor: pointer;
+  font-size: 0.7rem;
+  gap: 4px;
+}
+
+.navItem:hover {
+  color: #ee981c; /* Your orange theme color */
+}
