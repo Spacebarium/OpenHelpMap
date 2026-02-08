@@ -37,7 +37,7 @@ const Register = () => {
           type="text" 
           name="name"
           className={styles.textInput} 
-          placeholder="Ali Abudulah Hasim" 
+          placeholder="ex: Ali Abudulah Hasim" 
           onChange={handleInputChange}
         />
       </div>
@@ -48,7 +48,7 @@ const Register = () => {
           type="email" 
           name="email"
           className={styles.textInput} 
-          placeholder="aahasim@gmail.com" 
+          placeholder="ex: aahasim@gmail.com" 
           onChange={handleInputChange}
         />
       </div>
@@ -60,7 +60,7 @@ const Register = () => {
             type={showPassword ? "text" : "password"} 
             name="password"
             className={styles.textInput} 
-            placeholder="••••••••" 
+            placeholder="ex: 123@abc" 
             onChange={handleInputChange}
           />
           <div className={styles.iconWrapper} onClick={() => setShowPassword(!showPassword)}>
@@ -87,7 +87,7 @@ const Register = () => {
         className={styles.createBtn}
         onClick={handleCreateAccount}>
             Create Account
-        </button>
+      </button>
     </div>
   );
 };

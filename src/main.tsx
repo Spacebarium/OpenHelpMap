@@ -6,6 +6,11 @@ import AppLayout from "./layouts/AppLayout";
 import Login from "./pages/Login/login";
 import Register from "./pages/Register/register";
 import RoleSelect from "./pages/roleSelect/roleSelect";
+import MapPage from "./pages/Map/map";
+import ActivityPage from "./pages/Activity/Activity";
+import GiveAidPage from "./pages/GiveAid/GIveAid";
+import AlertsPage from "./pages/Alerts/Alerts";
+import ProfilePage from "./pages/Profile/Profile";
 
 const LandingPage = () => (
   <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -18,7 +23,8 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
-        {/* ONE Auth Group for all pages with the map background */}
+  
+        {/* Login UI*/}
         <Route path="/" element={<AuthLayout />}>
           <Route index element={<LandingPage />} />
           <Route path="login" element={<Login />} />
@@ -26,9 +32,14 @@ createRoot(document.getElementById("root")!).render(
           <Route path="role-select" element={<RoleSelect />} />
         </Route>
 
-        {/* ONE App Group for the main map application */}
+        {/* After login, UI for the user will see */}
         <Route path="/app" element={<AppLayout />}>
-          <Route index element={<div>Map Content Placeholder</div>} />
+          <Route index element={<div>Once User login will saw this u</div>} />
+          <Route path="map" element={<MapPage/>}/>
+          <Route path="activity" element={<ActivityPage />} />
+          <Route path="give-aid" element={<GiveAidPage />} />
+          <Route path="alerts" element={<AlertsPage />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
       </Routes>
     </BrowserRouter>

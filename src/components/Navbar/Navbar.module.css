@@ -1,0 +1,25 @@
+.bottomNav {
+  height: 70px;
+  background-color: #ffffff;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.navItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #757575; /* Gray for inactive */
+  text-decoration: none; /* Important: NavLink is an <a> tag */
+  font-size: 0.7rem;
+  gap: 4px;
+}
+
+/* This class is applied automatically when the link is active */
+.active {
+  color: #ee981c; /* Your orange theme color */
+}
