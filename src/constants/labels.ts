@@ -12,7 +12,7 @@ export const CATEGORY_LABELS: Record<AidCategory, string> = {
     [AID_CATEGORY.OTHER]: "Other",
 };
 
-// pill colours
+// pill colours (temp)
 export const URGENCY_COLOURS: Record<RequestUrgency, string> = {
     [REQUEST_URGENCY.LOW]: "bg-blue-100 text-blue-800",
     [REQUEST_URGENCY.MEDIUM]: "bg-yellow-100 text-yellow-800",

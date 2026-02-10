@@ -1,16 +1,12 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.tsx";
-// import "./index.css";
-import { AuthProvider } from "./contexts/AuthProvider.tsx";
 
-const rootElement = document.getElementById("root");
+import "./styles/index.css";
+import "leaflet/dist/leaflet.css";
+import { AuthProvider } from "./contexts/AuthProvider";
 
-if (!rootElement) {
-    throw new Error("Could not find root element. Check index.html");
-}
-
-ReactDOM.createRoot(rootElement).render(
+ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
         <AuthProvider>
             <App />

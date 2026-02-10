@@ -1,44 +1,47 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-// Layouts
-// import AppLayout from "./layouts/AppLayout";
-// import AuthLayout from "./layouts/AuthLayout";
+// --- LAYOUTS ---
+import AppLayout from "./layouts/AppLayout";
+import AuthLayout from "./layouts/AuthLayout";
 
-// Components
-import ProtectedRoute from "./components/ProtectedRoute"; // The Bouncer
+// --- COMPONENTS ---
+import ProtectedRoute from "./components/ProtectedRoute";
 
-// Pages (Ensure these exist or use placeholders)
-// import Login from "./pages/Login";
-import Register from "./pages/Register/Register";
-// import MapPage from "./pages/Map/MapPage"; // The default "Home"
-// import ProfilePage from "./pages/Profile/ProfilePage";
+// --- PAGES ---
+import Login from "./pages/Auth/Login";
+import Register from "./pages/Auth/Register";
+import MapPage from "./pages/Map/MapPage";
+import CreateRequestPage from "./pages/Create/CreateRequest";
+import CreateOfferPage from "./pages/Create/CreateOffer";
+import AlertsPage from "./pages/Alerts/AlertsPage";
+import ProfilePage from "./pages/Profile/ProfilePage";
 
 function App() {
     return (
         <BrowserRouter>
             <Routes>
-                {/* --- PUBLIC ZONE (Login/Register) --- */}
-                {/* <Route element={<AuthLayout />}> */}
-                {/* <Route path="/login" element={<Login />} /> */}
-                <Route path="/register" element={<Register />} />
-                {/* </Route> */}
-
-                {/* --- PRIVATE ZONE (The App) --- */}
-                {/* 1. Check if Logged In */}
-                <Route element={<ProtectedRoute />}>
-                    {/* 2. Apply the "Mobile Simulator" Shell */}
-                    {/* <Route element={<AppLayout />}> */}
-
-                    {/* 3. Render the Page */}
-                    {/* <Route path="/" element={<MapPage />} />  Default Home */}
-                    {/* <Route path="/profile" element={<ProfilePage />} /> */}
-                    {/* <Route path="/create" element={<CreatePage />} /> */}
-
-                    {/* </Route> */}
+                {/* --- 1. PUBLIC ROUTES (Login / Register) --- */}
+                <Route element={<AuthLayout />}>
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
                 </Route>
 
-                {/* --- 404 CATCH-ALL --- */}
-                <Route path="*" element={<div>404: Page Not Found</div>} />
+                {/* --- 2. PRIVATE ROUTES (The Actual App) --- */}
+                <Route element={<ProtectedRoute />}>
+                    <Route element={<AppLayout />}>
+                        {/* The "Home" Page */}
+                        <Route path="/" element={<MapPage />} />
+
+                        {/* The "Action" Pages */}
+                        <Route path="/create/request" element={<CreateRequestPage />} />
+                        <Route path="/create/offer" element={<CreateOfferPage />} />
+                        <Route path="/alerts" element={<AlertsPage />} />
+                        <Route path="/profile" element={<ProfilePage />} />
+                    </Route>
+                </Route>
+
+                {/* --- 3. FALLBACK (404) --- */}
+                <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         </BrowserRouter>
     );
