@@ -5,10 +5,9 @@ import logoImg from "../assets/logo.png";
 const AuthLayout = () => {
     return (
         <div className={styles.authContainer}>
-            {/* Main background picture */}
             <div className={styles.contentWrapper}>
                 <img src={logoImg} alt="OpenHelpMap Logo" className={styles.logoImage} />
-                <Outlet /> {/* The Outlet is where your Login/Sign-up forms will appear */}
+                <Outlet />
             </div>
         </div>
     );

@@ -1,95 +1,139 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { EyeOff, Eye, MapPin, ChevronLeft } from 'lucide-react';
-import styles from './Register.module.css';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../../services/supabase";
+import styles from "./Auth.module.css"; // Shared styles (code below)
 
-const Register = () => {
-  const navigate = useNavigate();
-  const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    location: ''
-  });
+export default function Register() {
+    const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+    // Form State
+    const [formData, setFormData] = useState({
+        email: "",
+        password: "",
+        fullName: "",
+        phone: "",
+    });
 
-  const handleCreateAccount = () => {
-    navigate('/role-select');
-  };
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value,
+        });
+    };
 
-  return (
-    <div className={styles.registerContainer}>
-      {/* Back Button */}
-      <button className={styles.backBtn} onClick={() => navigate(-1)}>
-        <ChevronLeft size={24} />
-      </button>
+    const handleRegister = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        setError(null);
 
-      <h1 className={styles.title}>Create Account</h1>
-      <p className={styles.subtitle}>Let's Create Account Together</p>
+        // 1. Sign up with Supabase Auth
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+            email: formData.email,
+            password: formData.password,
+        });
 
-      <div className={styles.inputGroup}>
-        <label className={styles.label}>Your Name</label>
-        <input 
-          type="text" 
-          name="name"
-          className={styles.textInput} 
-          placeholder="ex: Ali Abudulah Hasim" 
-          onChange={handleInputChange}
-        />
-      </div>
+        if (authError) {
+            setError(authError.message);
+            setLoading(false);
+            return;
+        }
 
-      <div className={styles.inputGroup}>
-        <label className={styles.label}>Email Address</label>
-        <input 
-          type="email" 
-          name="email"
-          className={styles.textInput} 
-          placeholder="ex: aahasim@gmail.com" 
-          onChange={handleInputChange}
-        />
-      </div>
+        if (authData.user) {
+            // 2. Create the User Profile in your 'profiles' table
+            //    (Supabase Auth handles the login, but we need to store the extra data)
+            const { error: profileError } = await supabase.from("profiles").insert([
+                {
+                    id: authData.user.id, // Links to Auth User
+                    full_name: formData.fullName,
+                    phone_number: formData.phone,
+                },
+            ]);
 
-      <div className={styles.inputGroup}>
-        <label className={styles.label}>Password</label>
-        <div className={styles.passwordWrapper}>
-          <input 
-            type={showPassword ? "text" : "password"} 
-            name="password"
-            className={styles.textInput} 
-            placeholder="ex: 123@abc" 
-            onChange={handleInputChange}
-          />
-          <div className={styles.iconWrapper} onClick={() => setShowPassword(!showPassword)}>
-            {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
-          </div>
+            if (profileError) {
+                setError("Account created, but profile failed: " + profileError.message);
+            } else {
+                // Success! Redirect to Map
+                navigate("/");
+            }
+        }
+        setLoading(false);
+    };
+
+    return (
+        <div className={styles.container}>
+            <h1 className={styles.title}>Join OpenHelpMap</h1>
+            <p className={styles.subtitle}>Connect with help in your area.</p>
+
+            {error && <div className={styles.errorAlert}>{error}</div>}
+
+            <form onSubmit={handleRegister} className={styles.form}>
+                {/* Full Name */}
+                <div className={styles.inputGroup}>
+                    <label htmlFor="fullName">Full Name</label>
+                    <input
+                        type="text"
+                        id="fullName"
+                        name="fullName"
+                        required
+                        placeholder="John Doe"
+                        value={formData.fullName}
+                        onChange={handleChange}
+                    />
+                </div>
+
+                {/* Phone */}
+                <div className={styles.inputGroup}>
+                    <label htmlFor="phone">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        required
+                        placeholder="+60 12-345 6789"
+                        value={formData.phone}
+                        onChange={handleChange}
+                    />
+                </div>
+
+                {/* Email */}
+                <div className={styles.inputGroup}>
+                    <label htmlFor="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        placeholder="name@example.com"
+                        value={formData.email}
+                        onChange={handleChange}
+                    />
+                </div>
+
+                {/* Password */}
+                <div className={styles.inputGroup}>
+                    <label htmlFor="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        minLength={6}
+                        placeholder="••••••"
+                        value={formData.password}
+                        onChange={handleChange}
+                    />
+                </div>
+
+                <button type="submit" className={styles.submitButton} disabled={loading}>
+                    {loading ? "Creating Account..." : "Sign Up"}
+                </button>
+            </form>
+
+            <div className={styles.footer}>
+                Already have an account? <Link to="/login">Log in</Link>
+            </div>
         </div>
-      </div>
-
-      <div className={styles.inputGroup}>
-        <label className={styles.label}>Location</label>
-        <div className={styles.locationWrapper}>
-          <input 
-            type="text" 
-            name="location"
-            className={styles.textInput} 
-            placeholder="Kuala Lumpur" 
-            onChange={handleInputChange}
-          />
-          <MapPin size={20} className={styles.locationIcon} /> {/* */}
-        </div>
-      </div>
-
-      <button 
-        className={styles.createBtn}
-        onClick={handleCreateAccount}>
-            Create Account
-      </button>
-    </div>
-  );
-};
-
-export default Register;
+    );
+}

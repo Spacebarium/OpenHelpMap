@@ -8,7 +8,7 @@ const AppLayout = () => {
             <main className={styles.mainContent}>
                 <Outlet />
             </main>
-            <Navbar /> {/* Use the separated component here */}
+            <Navbar />
         </div>
     );
 };
