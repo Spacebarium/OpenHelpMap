@@ -1,83 +1,99 @@
-import styles from './Login.module.css';
-import { EyeOff, Eye } from 'lucide-react';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../../services/supabase";
+import styles from "./Register.module.css";
 
-const Login = () => {
+export default function Login() {
     const navigate = useNavigate();
-    const [showPassword, setShowPassword] = useState(false);
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    
-    const togglePasswordVisibility = () => {
-    setShowPassword(!showPassword);
-  };
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-  //Alert when no email and password 
-    const handleLogin = () => {
-        if(email.trim() === '' || password.trim() === ''){
-            alert("Please fill in all information before logging in.");
-        }else{
-            console.log("Logging in with:", email, password);
+    const [formData, setFormData] = useState({
+        email: "",
+        password: "",
+    });
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value,
+        });
+    };
+
+    const handleLogin = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        setError(null);
+
+        // 1. Authenticate with Supabase
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email: formData.email,
+            password: formData.password,
+        });
+
+        if (error) {
+            // Supabase errors are usually clear (e.g. "Invalid login credentials")
+            setError(error.message);
+            setLoading(false);
+        } else {
+            // 2. Success! Redirect to Map
+            navigate("/");
         }
     };
 
     return (
-        <div className={styles.loginContainer}>
-        <h2 className={styles.welcomeText}>Welcome Back You've Been Missed!</h2>
-        
-        {/* We will build the actual inputs in the next step */}
-        <div className={styles.userInput}>
-            <label className={styles.label}>Email Address</label>
-            <input 
-                type="email" 
-                className={styles.textInput} 
-                placeholder='example@hotmail.com' 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                />
-        </div>
+        <div className={styles.container}>
+            <h1 className={styles.title}>Welcome Back</h1>
+            <p className={styles.subtitle}>Log in to continue helping.</p>
 
-        <div className={styles.userInput}>
-                <label className={styles.label}>Password</label>
-                <div className={styles.passwordWrapper}>
-                <input 
-                    type={showPassword ? "text" : "password"} 
-                    className={styles.textInput} 
-                    placeholder="ex: 123@abc" 
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
-                {/* Once click the icon show the input */}
-                <div onClick={togglePasswordVisibility} className={styles.eyeIconWrapper}>
-                    {showPassword ? (
-                    <Eye size={20} className={styles.eyeIcon} />
-                    ) : (
-                    <EyeOff size={20} className={styles.eyeIcon} />
-                    )}
+            {/* Error Alert */}
+            {error && (
+                <div className={styles.errorAlert}>
+                    {error === "Invalid login credentials" ? "Incorrect email or password." : error}
                 </div>
+            )}
+
+            <form onSubmit={handleLogin} className={styles.form}>
+                {/* Email */}
+                <div className={styles.inputGroup}>
+                    <label htmlFor="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        placeholder="name@example.com"
+                        value={formData.email}
+                        onChange={handleChange}
+                    />
+                </div>
+
+                {/* Password */}
+                <div className={styles.inputGroup}>
+                    <div className={styles.labelRow}>
+                        <label htmlFor="password">Password</label>
+                        {/* Optional: Add this route later if you have time */}
+                        {/* <Link to="/forgot-password" className={styles.forgotLink}>Forgot?</Link> */}
+                    </div>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        placeholder="••••••"
+                        value={formData.password}
+                        onChange={handleChange}
+                    />
+                </div>
+
+                <button type="submit" className={styles.submitButton} disabled={loading}>
+                    {loading ? "Logging in..." : "Log In"}
+                </button>
+            </form>
+
+            <div className={styles.footer}>
+                Don't have an account? <Link to="/register">Sign up</Link>
             </div>
-            <p className={styles.recoveryText}>Recovery Password</p>
-        </div>
-        
-        <button 
-            className={styles.loginBtn} 
-            onClick={handleLogin}>
-            Login
-        </button>
-        
-        <button 
-            className={styles.signBtn}
-            onClick={()=> navigate('/register')}>
-                Register Account
-        </button>
-
-        <p className={styles.footerText}>
-            Don't Have An Account? <span className={styles.signUpLink}>Sign Up For Free</span>
-        </p>
-
         </div>
     );
-};
-
-export default Login;
+}

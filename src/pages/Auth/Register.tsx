@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../services/supabase";
-import styles from "./Auth.module.css"; // Shared styles (code below)
+import styles from "./Register.module.css";
 
 export default function Register() {
     const navigate = useNavigate();
@@ -17,9 +17,17 @@ export default function Register() {
     });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        let value = e.target.value;
+
+        // phone number: allow only numbers and +
+        if (e.target.name === "phone") {
+            value = value.replace(/[^0-9+]/g, "");
+            if (value.length > 15) return;
+        }
+
         setFormData({
             ...formData,
-            [e.target.name]: e.target.value,
+            [e.target.name]: value,
         });
     };
 
@@ -28,10 +36,41 @@ export default function Register() {
         setLoading(true);
         setError(null);
 
-        // 1. Sign up with Supabase Auth
-        const { data: authData, error: authError } = await supabase.auth.signUp({
+        // validation checks
+        // email        
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.email)) {
+            setError("Please enter a valid email address.");
+            setLoading(false);
+            return;
+        }
+
+        // phone length
+        // TODO: improve phone validation
+        if (formData.phone.length < 10) {
+            setError("Phone number is too short. Please include country code.");
+            setLoading(false);
+            return;
+        }
+
+        // password length
+        // TODO: improve password validation
+        if (formData.password.length < 6) {
+            setError("Password must be at least 6 characters.");
+            setLoading(false);
+            return;
+        }
+
+        // 1. Sign up with Supabase Auth + Metadata
+        const { data, error: authError } = await supabase.auth.signUp({
             email: formData.email,
             password: formData.password,
+            options: {
+                data: {
+                    full_name: formData.fullName,
+                    phone_number: formData.phone,
+                },
+            },
         });
 
         if (authError) {
@@ -40,24 +79,14 @@ export default function Register() {
             return;
         }
 
-        if (authData.user) {
-            // 2. Create the User Profile in your 'profiles' table
-            //    (Supabase Auth handles the login, but we need to store the extra data)
-            const { error: profileError } = await supabase.from("profiles").insert([
-                {
-                    id: authData.user.id, // Links to Auth User
-                    full_name: formData.fullName,
-                    phone_number: formData.phone,
-                },
-            ]);
-
-            if (profileError) {
-                setError("Account created, but profile failed: " + profileError.message);
-            } else {
-                // Success! Redirect to Map
-                navigate("/");
-            }
+        // 2. Success, redirect to Map
+        if (data.user) {
+            navigate("/");
+        } else {
+            // This should not happen, but just in case
+            setError("Registration succeeded but no user data returned.");
         }
+
         setLoading(false);
     };
 
