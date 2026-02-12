@@ -95,3 +95,9 @@ We will use **Supabase Edge Functions** for AI tasks
 
 3. **Commits:**
     * Be descriptive. "Fixed map pin bug" > "Fix"
+
+## Steps to run the nlp.py
+1. create a virtual environment(command: python -m venv myenv) and active it(command for Windows: .\myenv\Scripts\activate, command for macOS/Linux: source myenv/bin/activate)
+2. run the command pip install -r requirements.txt
+3. ensure you have your Gemini API key in a .env file, for example GEMINI_API_KEY=Your_API_Key
+4. enter description like "urgently need 10kg of rice in Taylors' University". It should return a JSON that contain categroy, urgency and location(latitude and longitude)
