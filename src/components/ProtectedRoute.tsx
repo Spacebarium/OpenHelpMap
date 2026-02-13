@@ -5,7 +5,7 @@ export default function ProtectedRoute() {
     const { user, loading } = useAuth();
 
     // TEMPORARY BYPASS FOR TESTING PURPOSES
-    const BYPASS_AUTH = true;
+    const BYPASS_AUTH = false;
     if (BYPASS_AUTH) {
         console.warn("⚠️ AUTH BYPASS ENABLED: Showing protected content without login.");
         return <Outlet />;
