@@ -1,12 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../services/supabase";
-import { type Database } from "../types/database.types";
 import { REQUEST_STATUS, type RequestStatus } from "../constants/enums";
 import { useAuth } from "./useAuth";
-
-type Request = Database["public"]["Tables"]["requests"]["Row"];
-type NewRequest = Database["public"]["Tables"]["requests"]["Insert"];
-export type NewRequestPayload = Omit<NewRequest, "id" | "created_at" | "user_id" | "status">;
+import type { Request, NewRequestPayload } from "../types/app";
 
 export function useRequests() {
     const [requests, setRequests] = useState<Request[]>([]);

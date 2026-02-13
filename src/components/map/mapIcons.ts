@@ -8,15 +8,15 @@ const baseStyle = `
 `;
 
 export const requestIcon = L.divIcon({
-  className: "",
-  html: `<div style="${baseStyle} background: red;"></div>`,
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
+    className: "",
+    html: `<div style="${baseStyle} background: red;"></div>`,
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
 });
 
 export const offerIcon = L.divIcon({
-  className: "",
-  html: `<div style="${baseStyle} background: blue;"></div>`,
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
+    className: "",
+    html: `<div style="${baseStyle} background: blue;"></div>`,
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
 });

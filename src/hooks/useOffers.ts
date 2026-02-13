@@ -1,12 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import { supabase } from "../services/supabase";
-import { type Database } from "../types/database.types";
+import { supabase } from "../services/supabase"
 import { OFFER_STATUS, type OfferStatus } from "../constants/enums";
 import { useAuth } from "./useAuth";
-
-type Offer = Database["public"]["Tables"]["offers"]["Row"];
-type NewOffer = Database["public"]["Tables"]["offers"]["Insert"];
-export type NewOfferPayload = Omit<NewOffer, "id" | "created_at" | "user_id" | "status">;
+import type { Offer, NewOfferPayload } from "../types/app";
 
 export function useOffers() {
     const [offers, setOffers] = useState<Offer[]>([]);
