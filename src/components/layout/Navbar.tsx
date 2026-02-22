@@ -26,16 +26,6 @@ const Navbar = () => {
             </NavLink>
 
             <NavLink
-                to="/creeate/request"
-                className={({ isActive }) =>
-                    isActive ? `${styles.navItem} ${styles.active}` : styles.navItem
-                }
-            >
-                <CirclePlus size={24} />
-                <span>Create Test</span>
-            </NavLink>
-
-            <NavLink
                 to="/alerts"
                 className={({ isActive }) =>
                     isActive ? `${styles.navItem} ${styles.active}` : styles.navItem

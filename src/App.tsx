@@ -15,6 +15,7 @@ import CreateRequestPage from "./pages/Create/CreateRequest";
 import CreateOfferPage from "./pages/Create/CreateOffer";
 import AlertsPage from "./pages/Alerts/AlertsPage";
 import ProfilePage from "./pages/Profile/ProfilePage";
+import ActivityPage from "./pages/Activity/ActivityPage";
 
 function App() {
     return (
@@ -31,6 +32,7 @@ function App() {
                     <Route element={<AppLayout />}>
                         {/* The "Home" Page */}
                         <Route path="/" element={<MapPage />} />
+                        <Route path="/activity" element={<ActivityPage />} />
 
                         {/* The "Action" Pages */}
                         <Route path="/create/request" element={<CreateRequestPage />} />
