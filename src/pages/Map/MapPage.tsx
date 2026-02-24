@@ -8,8 +8,9 @@ import { useRequests } from "../../hooks/useRequests";
 import { useOffers } from "../../hooks/useOffers";
 import RequestMarker from "../../components/map/RequestMarker";
 import OfferMarker from "../../components/map/OfferMarker";
+import CreatePostModal from "../../components/forms/CreatePostModal";
 
-type AppMode = "view" | "targeting";
+type AppMode = "view" | "targeting" | "filling_form";
 type PostType = "request" | "offer" | null;
 
 export default function MapPage() {
@@ -17,6 +18,7 @@ export default function MapPage() {
     const [mode, setMode] = useState<AppMode>("view");
     const [postType, setPostType] = useState<PostType>(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [draftCoords, setDraftCoords] = useState<[number, number] | null>(null);
     const mapRef = useRef<L.Map | null>(null);
 
     const { requests, loading: reqLoading, error: reqError } = useRequests();
@@ -85,7 +87,7 @@ export default function MapPage() {
                                         setIsMenuOpen(false);
                                     }}
                                 >
-                                    Offer<br></br>Help
+                                    Offer<br />Help
                                 </button>
                                 <button
                                     className={styles.miniFab}
@@ -95,7 +97,7 @@ export default function MapPage() {
                                         setIsMenuOpen(false);
                                     }}
                                 >
-                                    Request<br></br>Help
+                                    Request<br />Help
                                 </button>
                             </>
                         )}
@@ -118,14 +120,34 @@ export default function MapPage() {
                             onClick={() => {
                                 if (mapRef.current) {
                                     const center = mapRef.current.getCenter();
-                                    console.log(`Locked ${postType} at:`, center);
-                                    setMode("view");
+                                    setDraftCoords([center.lat, center.lng]);
+                                    setMode("filling_form");
                                 }
                             }}
                         >
                             Confirm Location
                         </button>
                     </div>
+                )}
+
+                {mode === "filling_form" && draftCoords && postType && (
+                    <CreatePostModal
+                        type={postType}
+                        coords={draftCoords}
+                        // The modal needs a way to close itself (e.g., if the user clicks 'Cancel' inside the form)
+                        onClose={() => {
+                            setMode("view");
+                            setDraftCoords(null);
+                            setPostType(null);
+                        }}
+                        // The modal needs a way to tell the map "I successfully saved data, refresh your pins!"
+                        onSuccess={() => {
+                            setMode("view");
+                            setDraftCoords(null);
+                            setPostType(null);
+                            // We will add the refresh logic here later
+                        }}
+                    />
                 )}
             </div>
         </div>
