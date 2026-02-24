@@ -11,8 +11,6 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Auth/Login";
 import Register from "./pages/Auth/Register";
 import MapPage from "./pages/Map/MapPage";
-import CreateRequestPage from "./pages/Create/CreateRequest";
-import CreateOfferPage from "./pages/Create/CreateOffer";
 import AlertsPage from "./pages/Alerts/AlertsPage";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import ActivityPage from "./pages/Activity/ActivityPage";
@@ -35,8 +33,6 @@ function App() {
                         <Route path="/activity" element={<ActivityPage />} />
 
                         {/* The "Action" Pages */}
-                        <Route path="/create/request" element={<CreateRequestPage />} />
-                        <Route path="/create/offer" element={<CreateOfferPage />} />
                         <Route path="/alerts" element={<AlertsPage />} />
                         <Route path="/profile" element={<ProfilePage />} />
                     </Route>
