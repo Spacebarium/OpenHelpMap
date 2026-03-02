@@ -6,6 +6,7 @@ import styles from './Register.module.css';
 const Register = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -18,7 +19,7 @@ const Register = () => {
   };
 
   const handleCreateAccount = () => {
-    navigate('/role-select');
+    setShowSuccess(true);
   };
 
   return (
@@ -88,6 +89,20 @@ const Register = () => {
         onClick={handleCreateAccount}>
             Create Account
       </button>
+
+      {showSuccess && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <h3 className={styles.modalTitle}>Signed Up Successfully!</h3>
+            <button 
+              className={styles.loginNowBtn} 
+              onClick={() => navigate('/login')}
+            >
+              Login now &gt;
+            </button>
+            </div>
+        </div>
+      )}
     </div>
   );
 };

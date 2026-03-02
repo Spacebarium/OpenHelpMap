@@ -1,8 +1,14 @@
+import styles from "./map.module.css";
+
 const MapPage = () => {
   return (
-    <div style={{ padding: '20px', textAlign: 'center' }}>
-      <h1>Map Page</h1>
-      <p>This is a placeholder for the Map content.</p>
+        <div className={styles.mapWrapper}>
+      {/* Header Section */}
+      <div className={styles.header}>
+        <h2 className={styles.headerTitle}>Map</h2>
+      </div>
+      
+
     </div>
   );
 };

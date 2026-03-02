@@ -85,3 +85,42 @@
   margin-top: 1rem;
   cursor: pointer;
 }
+
+/* src/pages/Register/Register.module.css */
+
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4); /* Dimming effect */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.modalContent {
+  background: whitesmoke; /* Matching the greyish Figma modal background */
+  padding: 40px 20px;
+  border-radius: 28px;
+  text-align: center;
+  width: 80%;
+  max-width: 300px;
+}
+
+.modalTitle {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 25px;
+  color: #000;
+}
+
+.loginNowBtn {
+  background: transparent;
+  color: #007AFF; /* Standard iOS-style link blue */
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+}

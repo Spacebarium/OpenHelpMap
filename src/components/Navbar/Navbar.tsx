@@ -22,11 +22,11 @@ const Navbar = () => {
       </NavLink>
 
       <NavLink 
-        to="/app/give-aid" 
+        to="/app/create-request" 
         className={({ isActive }) => isActive ? `${styles.navItem} ${styles.active}` : styles.navItem}
       >
         <CirclePlus size={24} />
-        <span>Give Aid</span>
+        <span>Create Aid</span>
       </NavLink>
 
       <NavLink 

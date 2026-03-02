@@ -1,8 +1,14 @@
+import styles from "./Activity.module.css";
+
 const ActivityPage = () => {
   return (
-    <div style={{ padding: '20px', textAlign: 'center' }}>
-      <h1>Activity Page</h1>
-      <p>This is a placeholder for the Activity content.</p>
+    <div className={styles.activityWrapper}>
+      {/* Header Section */}
+      <div className={styles.header}>
+        <h2 className={styles.headerTitle}>Activity</h2>
+      </div>
+      
+
     </div>
   );
 };

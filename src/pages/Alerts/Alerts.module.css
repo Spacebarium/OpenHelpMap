@@ -1,0 +1,94 @@
+.alertsWrapper {
+  background-color: #fff;
+  height: 100%;
+  width: 100%;
+  padding-top: 60px; /* Space for the header */
+  overflow-y: auto;
+  position: relative;
+}
+
+.header {
+  background-color: #136A97; /* Your requested theme color */
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed; /* Relative to wrapper, doesn't hide navbar */
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+.headerTitle {
+  color: white;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.content {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.alertCard {
+  background: #ffffff;
+  border: 1px solid #d1d1d1;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.titleGroup {
+  display: flex;
+  gap: 12px;
+}
+
+.cardTitle {
+  font-size: 14px;
+  font-weight: bold;
+  margin: 0;
+  color: #000;
+}
+
+.cardSubtitle {
+  font-size: 14px;
+  color: #555;
+  margin: 5px 0 0 0;
+}
+
+.infoIcon {
+  color: #000;
+  flex-shrink: 0;
+}
+
+.closeIcon {
+  color: #888;
+  cursor: pointer;
+}
+
+.buttonGroup {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  justify-content: center;
+}
+
+.acceptBtn, .declineBtn {
+  background-color: #333;
+  color: white;
+  border: none;
+  padding: 8px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}

@@ -1,0 +1,28 @@
+.activityWrapper {
+  background-color: #fff;
+  height: 100%;
+  width: 100%;
+  padding-top: 60px; 
+  overflow-y: auto;
+  position: relative;
+}
+
+.header {
+  background-color: #136A97; /* Your requested theme color */
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed; /* Relative to wrapper, doesn't hide navbar */
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+.headerTitle {
+  color: white;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+}
