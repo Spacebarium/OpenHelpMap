@@ -1,0 +1,89 @@
+.createRequestWrapper {
+  background-color: #fff;
+  height: 100%;
+  width: 100%;
+  padding-top: 60px; 
+  overflow-y: auto;
+  position: relative;
+  overflow: hidden;
+}
+
+.header {
+  background-color: #136A97; /* Your requested theme color */
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed; /* Relative to wrapper, doesn't hide navbar */
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+.headerTitle {
+  color: white;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.content {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mainTitle {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #000;
+}
+
+.inputContainer {
+  margin-bottom: 20px;
+}
+
+.textArea {
+  width: 100%;
+  height: 250px; /* Large height as seen in screenshot */
+  padding: 15px;
+  border: 2px solid #84a2f0; /* Light blue border from design */
+  border-radius: 12px;
+  font-size: 16px;
+  resize: none;
+  outline: none;
+  display: block;
+}
+
+.textArea::placeholder {
+  color: #a0a0a0;
+}
+
+.buttonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.primaryBtn, .secondaryBtn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  color: white;
+  background-color: #586ba4; /* Purple-blue button color from screenshot */
+}
+
+.footerNote {
+  text-align: center;
+  font-size: 12px;
+  color: #666;
+  margin-top: auto; /* Pushes to bottom */
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
