@@ -2,6 +2,7 @@ import { useState } from "react";
 import styles from "./CreatePostModal.module.css";
 import { AID_CATEGORY, type AidCategory } from "../../constants/enums";
 import { CATEGORY_LABELS } from "../../constants/labels";
+import { parseAidInput } from "../../services/parseAidInput";
 
 interface Props {
     type: "request" | "offer";
@@ -25,15 +26,35 @@ export default function CreatePostModal({ type, coords, onClose, onSuccess }: Pr
     const [isPickupAllowed, setIsPickupAllowed] = useState(false);
 
     const handleAiParse = async () => {
-        // TODO: placeholder for actual AI endpoint
-        // idk something like this
-        console.log("Sending to AI:", aiText);
-        // const parsedData = await fetchAI(aiText);
-        // setTitle(parsedData.title);
-        // setDescription(parsedData.description);
-        // setCategory(parsedData.category);
+        try {
+            console.log("Sending to AI:", aiText);
+            
+            // Call our new function
+            const entries = await parseAidInput(aiText, type, coords);
+            
+            // Since the AI can return multiple categories, 
+            // we will just take the first one for the form for now.
+            if (entries.length > 0) {
+                const firstEntry = entries[0];
+                setTitle(firstEntry.title);
+                setDescription(firstEntry.description);
+                setCategory(firstEntry.category);
+                
+                if (type === "request" && firstEntry.urgency_level) {
+                    setUrgencyLevel(firstEntry.urgency_level);
+                } else if (type === "offer" && firstEntry.is_pickup_allowed !== undefined) {
+                    setIsPickupAllowed(firstEntry.is_pickup_allowed);
+                }
+            }
+            
+            // Move to the next screen to let the user review the data
+            setStep("manual_entry");
 
-        setStep("manual_entry");
+        } catch (error) {
+            console.error("AI Parsing Error:", error);
+            alert("Failed to parse text. Please enter details manually.");
+            setStep("manual_entry");
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
