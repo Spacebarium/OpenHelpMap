@@ -8,3 +8,7 @@ const ActivityPage = () => {
 };
 
 export default ActivityPage;
+
+// Requests
+// Offers
+// Tasks

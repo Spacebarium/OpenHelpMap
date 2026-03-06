@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { MapContainer, TileLayer, Popup } from "react-leaflet";
+import { MapContainer, TileLayer } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import styles from "./MapPage.module.css";

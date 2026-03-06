@@ -30,6 +30,7 @@ export default function Login() {
             email: formData.email,
             password: formData.password,
         });
+        
 
         if (error) {
             // Supabase errors are usually clear (e.g. "Invalid login credentials")

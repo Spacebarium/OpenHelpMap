@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import { supabase } from "../services/supabase"
+import { supabase } from "../services/supabase";
 import { OFFER_STATUS, type OfferStatus } from "../constants/enums";
 import { useAuth } from "./useAuth";
-import type { Offer, NewOfferPayload } from "../types/app";
+import type { NewOffer, Offer } from "../types/app";
 
 export function useOffers() {
     const [offers, setOffers] = useState<Offer[]>([]);
@@ -17,13 +17,13 @@ export function useOffers() {
             setError(null);
 
             const { data, error } = await supabase
-                .from("offers")
+                .from("visible_offers") // uses view, excludes soft-deleted
                 .select("*")
                 .eq("status", OFFER_STATUS.AVAILABLE)
                 .order("created_at", { ascending: false });
 
             if (error) throw error;
-            setOffers(data || []);
+            setOffers((data as Offer[]) || []);
         } catch (err) {
             console.error("Error fetching offers:", err);
             setError((err as Error).message || "An unexpected error occurred");
@@ -41,7 +41,7 @@ export function useOffers() {
                 "postgres_changes",
                 { event: "*", schema: "public", table: "offers" },
                 (payload) => {
-                    console.log("Real-time offer update!", payload);
+                    console.log("Real-time change received!", payload);
                     fetchOffers();
                 },
             )
@@ -52,11 +52,11 @@ export function useOffers() {
         };
     }, [fetchOffers]);
 
-    // GET SINGLE OFFER BY ID
-    const getOffer = useCallback(async (id: string) => {
+    // FETCH SINGLE OFFER BY ID (joins profile for contact info display)
+    const fetchOffer = useCallback(async (id: string) => {
         const { data, error } = await supabase
-            .from("offers")
-            .select(`*, profiles:user_id (full_name, phone_number)`)
+            .from("visible_offers")
+            .select("*, profiles:user_id (full_name, phone_number)")
             .eq("id", id)
             .single();
 
@@ -64,9 +64,21 @@ export function useOffers() {
         return data;
     }, []);
 
-    // 4CREATE
+    // FETCH ALL OFFERS CREATED BY USER
+    const fetchUserOffers = useCallback(async (user_id: string) => {
+        const { data, error } = await supabase
+            .from("visible_offers")
+            .select("*")
+            .eq("user_id", user_id)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        return data as Offer[];
+    }, []);
+
+    // CREATE
     const createOffer = useCallback(
-        async (payload: NewOfferPayload) => {
+        async (payload: NewOffer) => {
             try {
                 if (!user) throw new Error("You must be logged in.");
 
@@ -88,16 +100,29 @@ export function useOffers() {
                 console.error("Error creating offer:", err);
                 return {
                     success: false,
-                    error: (err as Error).message || "Failed to create offer",
+                    error: (err as Error).message || "An unexpected error occurred",
                 };
             }
         },
         [user],
     );
 
-    // UPDATE
+    // UPDATE STATUS
     const updateOfferStatus = useCallback(async (id: string, status: OfferStatus) => {
         const { error } = await supabase.from("offers").update({ status }).eq("id", id);
+
+        if (error) throw error;
+    }, []);
+
+    // SOFT DELETE
+    const deleteOffer = useCallback(async (id: string) => {
+        const { error } = await supabase
+            .from("offers")
+            .update({
+                deleted_at: new Date().toISOString(),
+                status: OFFER_STATUS.ARCHIVED,
+            })
+            .eq("id", id);
 
         if (error) throw error;
     }, []);
@@ -107,8 +132,10 @@ export function useOffers() {
         loading,
         error,
         fetchOffers,
-        getOffer,
+        fetchOffer,
+        fetchUserOffers,
         createOffer,
         updateOfferStatus,
+        deleteOffer,
     };
 }

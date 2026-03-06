@@ -15,27 +15,14 @@ export const REQUEST_URGENCY = {
 
 export type RequestUrgency = (typeof REQUEST_URGENCY)[keyof typeof REQUEST_URGENCY];
 
-export const REQUEST_TYPE = {
-    MATERIAL: "material",
-    SERVICE: "service",
-} as const;
-
-export type RequestType = (typeof REQUEST_TYPE)[keyof typeof REQUEST_TYPE];
-
 export const OFFER_STATUS = {
     AVAILABLE: "available",
     CLAIMED: "claimed",
+    COLLECTED: "collected",
     ARCHIVED: "archived",
 } as const;
 
 export type OfferStatus = (typeof OFFER_STATUS)[keyof typeof OFFER_STATUS];
-
-export const OFFER_TYPE = {
-    MATERIAL: "material",
-    SERVICE: "service",
-} as const;
-
-export type OfferType = (typeof OFFER_TYPE)[keyof typeof OFFER_TYPE];
 
 export const TASK_STATUS = {
     ACTIVE: "active",
@@ -50,10 +37,6 @@ export const AID_CATEGORY = {
     MEDICAL: "medical",
     HYGIENE: "hygiene",
     CLOTHING_BEDDING: "clothing_bedding",
-    EQUIPMENT: "equipment",
-    CLEANING: "cleaning",
-    TRANSPORT: "transport",
-    RESCUE: "rescue",
     OTHER: "other",
 } as const;
 

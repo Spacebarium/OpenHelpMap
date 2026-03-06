@@ -2,6 +2,7 @@ import { useState } from "react";
 import styles from "./CreatePostModal.module.css";
 import { AID_CATEGORY, type AidCategory } from "../../constants/enums";
 import { CATEGORY_LABELS } from "../../constants/labels";
+import { supabase } from "../../services/supabase";
 
 interface Props {
     type: "request" | "offer";
@@ -18,7 +19,6 @@ export default function CreatePostModal({ type, coords, onClose, onSuccess }: Pr
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [category, setCategory] = useState("");
-    const [postType, setPostType] = useState<"material" | "service">("material");
 
     // specific fields (request/offer)
     const [urgencyLevel, setUrgencyLevel] = useState<"low" | "medium" | "high">("medium");
@@ -43,18 +43,17 @@ export default function CreatePostModal({ type, coords, onClose, onSuccess }: Pr
             title,
             description,
             category,
-            request_type: postType,
             location: `POINT(${coords[1]} ${coords[0]})`,
         };
 
         if (type === "request") {
             const finalPayload = { ...basePayload, urgency_level: urgencyLevel };
             console.log("Submitting Request:", finalPayload);
-            // await supabase.from('requests').insert(finalPayload);
+            await supabase.from("requests").insert(finalPayload);
         } else {
             const finalPayload = { ...basePayload, is_pickup_allowed: isPickupAllowed };
             console.log("Submitting Offer:", finalPayload);
-            // await supabase.from('offers').insert(finalPayload);
+            await supabase.from("offers").insert(finalPayload);
         }
 
         onSuccess();
@@ -122,24 +121,11 @@ export default function CreatePostModal({ type, coords, onClose, onSuccess }: Pr
                                     value={category}
                                     onChange={(e) => setCategory(e.target.value as AidCategory)}
                                 >
-                                    {Object.entries(AID_CATEGORY).map(([key, value]) => (
+                                    {Object.values(AID_CATEGORY).map((value) => (
                                         <option key={value} value={value}>
                                             {CATEGORY_LABELS[value]}
                                         </option>
                                     ))}
-                                </select>
-                            </div>
-
-                            <div className={styles.fieldGroup}>
-                                <label>Type</label>
-                                <select
-                                    value={postType}
-                                    onChange={(e) =>
-                                        setPostType(e.target.value as "material" | "service")
-                                    }
-                                >
-                                    <option value="material">Material</option>
-                                    <option value="service">Service</option>
                                 </select>
                             </div>
                         </div>

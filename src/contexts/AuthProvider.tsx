@@ -9,19 +9,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // 1. Initial Session Check
-        const initSession = async () => {
-            const {
-                data: { session },
-            } = await supabase.auth.getSession();
-            setSession(session);
-            setUser(session?.user ?? null);
-            setLoading(false);
-        };
-
-        initSession();
-
-        // 2. Real-time Auth Listener
         const {
             data: { subscription },
         } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -33,14 +20,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return () => subscription.unsubscribe();
     }, []);
 
+    const signIn = async (email: string, password: string) => {
+        const { error } = await supabase.auth.signInWithPassword({email, password});
+        if (error) throw error;
+    }
+
     const signOut = async () => {
-        await supabase.auth.signOut();
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
     };
 
     const value = {
         session,
         user,
         loading,
+        signIn,
         signOut,
     };
 

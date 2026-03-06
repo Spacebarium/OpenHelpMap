@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../services/supabase";
 import { REQUEST_STATUS, type RequestStatus } from "../constants/enums";
 import { useAuth } from "./useAuth";
-import type { Request, NewRequestPayload } from "../types/app";
+import type { NewRequest, Request } from "../types/app";
 
 export function useRequests() {
     const [requests, setRequests] = useState<Request[]>([]);
@@ -17,13 +17,13 @@ export function useRequests() {
             setError(null);
 
             const { data, error } = await supabase
-                .from("requests")
+                .from("visible_requests") // uses view, excludes soft-deleted
                 .select("*")
                 .eq("status", REQUEST_STATUS.OPEN)
                 .order("created_at", { ascending: false });
 
             if (error) throw error;
-            setRequests(data || []);
+            setRequests((data as Request[]) || []);
         } catch (err) {
             console.error("Error fetching requests:", err);
             setError((err as Error).message || "An unexpected error occurred");
@@ -42,7 +42,7 @@ export function useRequests() {
                 { event: "*", schema: "public", table: "requests" },
                 (payload) => {
                     console.log("Real-time change received!", payload);
-                    fetchRequests(); // refresh the list on any change
+                    fetchRequests();
                 },
             )
             .subscribe();
@@ -52,11 +52,11 @@ export function useRequests() {
         };
     }, [fetchRequests]);
 
-    // FETCH SINGLE REQUEST BY ID
+    // FETCH SINGLE REQUEST BY ID (joins profile for contact info display)
     const getRequest = useCallback(async (id: string) => {
         const { data, error } = await supabase
-            .from("requests")
-            .select(`*, profiles:user_id (full_name, phone_number)`) // join with profiles to get name/phone
+            .from("visible_requests")
+            .select("*, profiles:user_id (full_name, phone_number)")
             .eq("id", id)
             .single();
 
@@ -64,9 +64,21 @@ export function useRequests() {
         return data;
     }, []);
 
-    // CREATE
+    // FETCH ALL REQUESTS CREATED BY USER
+    const getUserRequests = useCallback(async (user_id: string) => {
+        const { data, error } = await supabase
+            .from("visible_requests")
+            .select("*")
+            .eq("user_id", user_id)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        return data as Request[];
+    }, []);
+
+    // CREATE REQUEST
     const createRequest = useCallback(
-        async (payload: NewRequestPayload) => {
+        async (payload: NewRequest) => {
             try {
                 if (!user) throw new Error("You must be logged in.");
 
@@ -95,10 +107,23 @@ export function useRequests() {
         [user],
     );
 
-    // UPDATE
+    // UPDATE STATUS
     const updateRequestStatus = useCallback(async (id: string, status: RequestStatus) => {
         const { error } = await supabase.from("requests").update({ status }).eq("id", id);
-        
+
+        if (error) throw error;
+    }, []);
+
+    // SOFT DELETE
+    const deleteRequest = useCallback(async (id: string) => {
+        const { error } = await supabase
+            .from("requests")
+            .update({
+                deleted_at: new Date().toISOString(),
+                status: REQUEST_STATUS.CANCELLED,
+            })
+            .eq("id", id);
+
         if (error) throw error;
     }, []);
 
@@ -108,7 +133,9 @@ export function useRequests() {
         error,
         fetchRequests,
         getRequest,
+        getUserRequests,
         createRequest,
         updateRequestStatus,
+        deleteRequest,
     };
 }
