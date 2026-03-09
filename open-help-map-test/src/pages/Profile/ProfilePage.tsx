@@ -73,14 +73,15 @@ export default function Profile() {
                         <Edit2 size={14} color="#fff" />
                     </button>
                     </div>
-                    <h1 className={styles.userName}>Ali Abudulah Hasim</h1>
+                    <h1 className={styles.userName}>Tester00</h1>
                 </div>
 
                 {error && <div style={{ color: "red" }}>Error: {error}</div>}
 
                 {/* Action Buttons & Settings */}
                 <div className={styles.menuContainer}>
-                    <button className={styles.mainActionBtn}>
+                    {/* Edit Profile */}
+                    <button className={styles.editProfileBtn}>
                     <div className={styles.btnLeft}>
                         <div className={styles.iconBox}>
                         <User size={20} color="#317773" />
@@ -113,6 +114,7 @@ export default function Profile() {
                 )} */}
 
                     <div className={styles.settingsGroup}>
+                        {/* Notification */}
                         <button className={styles.menuItem}>
                             <div className={styles.btnLeft}>
                                     <div className={styles.iconBox}>

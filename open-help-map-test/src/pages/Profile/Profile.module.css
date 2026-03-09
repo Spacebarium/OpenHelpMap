@@ -80,7 +80,7 @@
   overflow: hidden;
 }
 
-.mainActionBtn, .menuItem {
+.mainActionBtn, .menuItem , .editProfileBtn, .notificationBtn{
   width: 100%;
   background-color: #136A97; /* Darker teal/blue from design */
   border: none;

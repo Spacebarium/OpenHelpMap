@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { MapContainer, TileLayer, Popup } from "react-leaflet";
+import {ChevronUp, Filter} from "lucide-react"
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import styles from "./MapPage.module.css";
@@ -18,8 +19,10 @@ export default function MapPage() {
     const [mode, setMode] = useState<AppMode>("view");
     const [postType, setPostType] = useState<PostType>(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [activeTab, setActiveTab] = useState("Requests");
     const [draftCoords, setDraftCoords] = useState<[number, number] | null>(null);
     const mapRef = useRef<L.Map | null>(null);
+    const [isSheetExpanded, setIsSheetExpanded] = useState(false);
 
     const { requests, loading: reqLoading, error: reqError } = useRequests();
     const { offers, loading: offLoading, error: offError } = useOffers();
@@ -69,6 +72,55 @@ export default function MapPage() {
                         <OfferMarker key={o.id} data={o} />
                     ))}
                 </MapContainer>
+
+                {/* Smart Sort Bottom Sheet */}
+            <div className={`${styles.bottomSheet} ${isSheetExpanded ? styles.expanded : styles.peek}`}>
+                {/* Handle for dragging/clicking */}
+                <div className={styles.sheetHandle} onClick={() => setIsSheetExpanded(!isSheetExpanded)}>
+                    <div className={styles.handleBar}></div>
+                </div>
+
+                <div className={styles.sheetContent}>
+                    {/* Tabs Header */}
+                    <div className={styles.sheetHeader}>
+                        <div className={styles.tabToggle}>
+                            <button 
+                                className={activeTab === "Requests" ? styles.activeToggle : ""} 
+                                onClick={() => setActiveTab("Requests")}
+                            >
+                                Requests
+                            </button>
+                            <button 
+                                className={activeTab === "Offers" ? styles.activeToggle : ""} 
+                                onClick={() => setActiveTab("Offers")}
+                            >
+                                Offers
+                            </button>
+                        </div>
+                        <Filter className={styles.filterIcon} size={20} />
+                    </div>
+
+                    {/* Scrollable List of Activities */}
+                    <div className={styles.scrollList}>
+                        {/* Example Activity Card */}
+                        <div className={styles.activityCard}>
+                            <div className={styles.cardBadges}>
+                                <span className={styles.urgentBadge}>Urgent</span>
+                                <span className={styles.medicalBadge}>Medical</span>
+                            </div>
+                            <div className={styles.cardMain}>
+                                <div>
+                                    <h4 className={styles.cardTitle}>Need baby formula!</h4>
+                                    <p className={styles.cardMeta}>0.8km · SS14 Subang Jaya</p>
+                                </div>
+                                <ChevronUp className={styles.rotate90} />
+                            </div>
+                            <div className={styles.cardFooter}>8m ago · Azizah</div>
+                        </div>
+                        {/* Add more cards here... */}
+                    </div>
+                </div>
+            </div>
 
                 <div className={styles.uiLayer}>
                     {mode === "targeting" && <div className={styles.crosshair}>+</div>}
@@ -156,6 +208,8 @@ export default function MapPage() {
                     )}
                 </div>
             </div>
+
+
         </div>
     );
 }
