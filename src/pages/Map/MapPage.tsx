@@ -18,11 +18,11 @@ export default function MapPage() {
     const [mode, setMode] = useState<AppMode>("view");
     const [postType, setPostType] = useState<PostType>(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [draftCoords, setDraftCoords] = useState<[number, number] | null>(null);
+    const [selectedCoords, setCoords] = useState<[number, number] | null>(null);
     const mapRef = useRef<L.Map | null>(null);
 
-    const { requests, loading: reqLoading, error: reqError } = useRequests();
-    const { offers, loading: offLoading, error: offError } = useOffers();
+    const { requests, createRequest, loading: reqLoading, error: reqError } = useRequests();
+    const { offers, createOffer, loading: offLoading, error: offError } = useOffers();
     const isLoading = reqLoading || offLoading;
     const errorMessage = reqError || offError;
 
@@ -87,7 +87,9 @@ export default function MapPage() {
                                         setIsMenuOpen(false);
                                     }}
                                 >
-                                    Offer<br />Help
+                                    Offer
+                                    <br />
+                                    Help
                                 </button>
                                 <button
                                     className={styles.miniFab}
@@ -97,7 +99,9 @@ export default function MapPage() {
                                         setIsMenuOpen(false);
                                     }}
                                 >
-                                    Request<br />Help
+                                    Request
+                                    <br />
+                                    Help
                                 </button>
                             </>
                         )}
@@ -120,7 +124,7 @@ export default function MapPage() {
                             onClick={() => {
                                 if (mapRef.current) {
                                     const center = mapRef.current.getCenter();
-                                    setDraftCoords([center.lat, center.lng]);
+                                    setCoords([center.lat, center.lng]);
                                     setMode("filling_form");
                                 }
                             }}
@@ -130,20 +134,22 @@ export default function MapPage() {
                     </div>
                 )}
 
-                {mode === "filling_form" && draftCoords && postType && (
+                {mode === "filling_form" && selectedCoords && postType && (
                     <CreatePostModal
                         type={postType}
-                        coords={draftCoords}
+                        coords={selectedCoords}
+                        createRequest={createRequest}
+                        createOffer={createOffer}
                         // The modal needs a way to close itself (e.g., if the user clicks 'Cancel' inside the form)
                         onClose={() => {
                             setMode("view");
-                            setDraftCoords(null);
+                            setCoords(null);
                             setPostType(null);
                         }}
                         // The modal needs a way to tell the map "I successfully saved data, refresh your pins!"
                         onSuccess={() => {
                             setMode("view");
-                            setDraftCoords(null);
+                            setCoords(null);
                             setPostType(null);
                             // We will add the refresh logic here later
                         }}

@@ -2,23 +2,29 @@ import { useState } from "react";
 import styles from "./CreatePostModal.module.css";
 import { AID_CATEGORY, type AidCategory } from "../../constants/enums";
 import { CATEGORY_LABELS } from "../../constants/labels";
-import { supabase } from "../../services/supabase";
+import type { GeoJSONPoint, NewRequest, NewOffer } from "../../types/app";
 
 interface Props {
     type: "request" | "offer";
     coords: [number, number]; // [lat, lng]
+    createRequest: (
+        payload: NewRequest,
+    ) => Promise<{ success: boolean; data?: unknown; error?: string }>;
+    createOffer: (
+        payload: NewOffer,
+    ) => Promise<{ success: boolean; data?: unknown; error?: string }>;
     onClose: () => void;
     onSuccess: () => void;
 }
 
-export default function CreatePostModal({ type, coords, onClose, onSuccess }: Props) {
+export default function CreatePostModal({ type, coords, createRequest, createOffer, onClose, onSuccess }: Props) {
     const [step, setStep] = useState<"ai_prompt" | "manual_entry">("ai_prompt");
     const [aiText, setAiText] = useState("");
 
     // shared fields
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
-    const [category, setCategory] = useState("");
+    const [category, setCategory] = useState<AidCategory>(AID_CATEGORY.FOOD_WATER);
 
     // specific fields (request/offer)
     const [urgencyLevel, setUrgencyLevel] = useState<"low" | "medium" | "high">("medium");
@@ -39,24 +45,31 @@ export default function CreatePostModal({ type, coords, onClose, onSuccess }: Pr
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
+        const location: GeoJSONPoint = {
+            type: "Point",
+            coordinates: [coords[1], coords[0]], // flip to [lng, lat]
+        };
+
         const basePayload = {
             title,
             description,
             category,
-            location: `POINT(${coords[1]} ${coords[0]})`,
+            location,
         };
 
         if (type === "request") {
-            const finalPayload = { ...basePayload, urgency_level: urgencyLevel };
+            const finalPayload = { ...basePayload, urgency_level: urgencyLevel } as NewRequest;
             console.log("Submitting Request:", finalPayload);
-            await supabase.from("requests").insert(finalPayload);
+            const result = await createRequest(finalPayload);
+            if (result.success) onSuccess();
+            else console.error(result.error);
         } else {
-            const finalPayload = { ...basePayload, is_pickup_allowed: isPickupAllowed };
+            const finalPayload = { ...basePayload, is_pickup_allowed: isPickupAllowed } as NewOffer;
             console.log("Submitting Offer:", finalPayload);
-            await supabase.from("offers").insert(finalPayload);
+            const result = await createOffer(finalPayload);
+            if (result.success) onSuccess();
+            else console.error(result.error);
         }
-
-        onSuccess();
     };
 
     return (
@@ -119,7 +132,9 @@ export default function CreatePostModal({ type, coords, onClose, onSuccess }: Pr
                                 <select
                                     required
                                     value={category}
-                                    onChange={(e) => setCategory(e.target.value as AidCategory)}
+                                    onChange={(e) => {
+                                        setCategory(e.target.value as AidCategory);
+                                    }}
                                 >
                                     {Object.values(AID_CATEGORY).map((value) => (
                                         <option key={value} value={value}>

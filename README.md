@@ -24,7 +24,7 @@ There are two `.env` files to separate local development from production: `.env.
 
 ```toml
 VITE_SUPABASE_URL="https://[dev/prod project id].supabase.co"
-VITE_SUPABASE_ANON_KEY="[dev/prod publishable key]"
+VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY="[dev/prod publishable key]"
 ```
 
 ### 4. Run the App

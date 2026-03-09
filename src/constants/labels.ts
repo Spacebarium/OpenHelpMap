@@ -5,10 +5,6 @@ export const CATEGORY_LABELS: Record<AidCategory, string> = {
     [AID_CATEGORY.MEDICAL]: "Medical Supplies",
     [AID_CATEGORY.HYGIENE]: "Hygiene & Sanitation",
     [AID_CATEGORY.CLOTHING_BEDDING]: "Clothing & Bedding",
-    [AID_CATEGORY.EQUIPMENT]: "Tools & Equipment",
-    [AID_CATEGORY.CLEANING]: "Cleanup Supplies",
-    [AID_CATEGORY.TRANSPORT]: "Transport & Fuel",
-    [AID_CATEGORY.RESCUE]: "Rescue & Evacuation",
     [AID_CATEGORY.OTHER]: "Other",
 };
 

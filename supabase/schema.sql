@@ -1,0 +1,306 @@
+-- ==========================================
+-- 1. CLEANUP
+-- ==========================================
+drop policy if exists "avatars_owner_insert" on storage.objects;
+drop policy if exists "avatars_owner_update" on storage.objects;
+drop trigger if exists requests_audit on public.requests;
+drop trigger if exists offers_audit on public.offers;
+drop trigger if exists tasks_audit on public.tasks;
+drop trigger if exists on_auth_user_created on auth.users;
+drop function if exists public.handle_audit_log;
+drop function if exists public.handle_new_user;
+drop table if exists public.audit_logs;
+drop table if exists public.tasks cascade;
+drop table if exists public.requests cascade;
+drop table if exists public.offers cascade;
+drop table if exists public.profiles cascade;
+drop type if exists aid_category;
+
+-- Enable both Maps (PostGIS) and AI (Vector)
+create extension if not exists postgis schema extensions;
+create extension if not exists vector schema extensions;
+
+-- ==========================================
+-- 2. ENUM TYPES
+-- ==========================================
+create type aid_category as enum (
+    'food_water',
+    'medical',
+    'hygiene',
+    'clothing_bedding',
+    'other'
+);
+
+-- ==========================================
+-- 3. PROFILES (Users)
+-- ==========================================
+create table public.profiles (
+    id uuid references auth.users not null primary key,
+    updated_at timestamptz default now() not null,
+    full_name text not null,
+    email text not null,
+    phone_number text,
+    avatar_url text -- stores storage path e.g. 'avatars/user-uuid.jpg', not a full URL
+);
+
+alter table public.profiles enable row level security;
+
+-- Policies
+create policy "profiles_public_select" on public.profiles
+for select using (true);
+
+create policy "profiles_owner_insert" on public.profiles
+for insert to authenticated
+with check (id = (select auth.uid()));
+
+create policy "profiles_owner_update" on public.profiles
+for update using (id = (select auth.uid()));
+
+-- ==========================================
+-- 4. STORAGE (Avatars)
+-- ==========================================
+insert into storage.buckets (id, name, public)
+values ('avatars', 'avatars', true)
+on conflict do nothing;
+
+create policy "avatars_owner_insert" on storage.objects
+for insert to authenticated
+with check (
+    bucket_id = 'avatars' and
+    name = (select auth.uid()::text || '.jpg')
+);
+
+create policy "avatars_owner_update" on storage.objects
+for update to authenticated
+using (
+    bucket_id = 'avatars' and
+    name = (select auth.uid()::text || '.jpg')
+);
+
+-- ==========================================
+-- 5. REQUESTS (Demand)
+-- ==========================================
+create table public.requests (
+    id uuid default gen_random_uuid() primary key,
+    created_at timestamptz default now() not null,
+    deleted_at timestamptz,
+    user_id uuid references public.profiles(id) not null,
+    title text not null,
+    description text not null,
+    category aid_category not null,
+    urgency_level text check (urgency_level in ('low', 'medium', 'high')) not null,
+    location geometry(Point, 4326) not null,
+    embedding vector(384),
+    status text default 'open' check (
+        status in ('open', 'in_progress', 'completed', 'cancelled')
+    ) not null
+);
+
+create view public.visible_requests as
+select * from public.requests where deleted_at is null;
+
+create index requests_geo_index on public.requests using GIST (location);
+create index on public.requests using hnsw (embedding vector_cosine_ops);
+create index idx_requests_user_id on public.requests(user_id);
+
+alter table public.requests enable row level security;
+
+-- Policies
+create policy "requests_public_select" on public.requests
+for select using (true);
+
+create policy "requests_authenticated_insert" on public.requests
+for insert to authenticated
+with check (user_id = (select auth.uid()));
+
+create policy "requests_owner_update" on public.requests
+for update using (user_id = (select auth.uid()));
+
+-- ==========================================
+-- 6. OFFERS (Supply)
+-- ==========================================
+create table public.offers (
+    id uuid default gen_random_uuid() primary key,
+    created_at timestamptz default now() not null,
+    deleted_at timestamptz,
+    user_id uuid references public.profiles(id) not null,
+    title text not null,
+    description text not null,
+    category aid_category not null,
+    location geometry(Point, 4326) not null,
+
+    -- true  = "Come and get it" (Relief Center / Public location)
+    -- false = "I need a volunteer to deliver this" (Private Home / Sensitive)
+    is_pickup_allowed boolean default false not null,
+
+    embedding vector(384),
+    status text default 'available' check (
+        status in ('available', 'claimed', 'collected', 'archived')
+    ) not null
+);
+
+create view public.visible_offers as
+select * from public.offers where deleted_at is null;
+
+create index offers_geo_index on public.offers using GIST (location);
+create index on public.offers using hnsw (embedding vector_cosine_ops);
+create index idx_offers_user_id on public.offers(user_id);
+
+alter table public.offers enable row level security;
+
+-- Policies
+create policy "offers_public_select" on public.offers
+for select using (true);
+
+create policy "offers_authenticated_insert" on public.offers
+for insert to authenticated
+with check (user_id = (select auth.uid()));
+
+create policy "offers_owner_update" on public.offers
+for update using (user_id = (select auth.uid()));
+
+-- ==========================================
+-- 7. TASKS (Transactions)
+-- ==========================================
+create table public.tasks (
+    id uuid default gen_random_uuid() primary key,
+    created_at timestamptz default now() not null,
+    completed_at timestamptz,
+    request_id uuid references public.requests(id) on delete set null,
+    offer_id uuid references public.offers(id) on delete set null,
+    responder_id uuid references public.profiles(id) not null,
+    status text default 'active' check (
+        status in ('active', 'completed', 'cancelled')
+    ) not null,
+
+    constraint tasks_must_have_request_or_offer check (
+        request_id is not null or offer_id is not null
+    )
+);
+
+create index idx_tasks_request_id on public.tasks(request_id);
+create index idx_tasks_offer_id on public.tasks(offer_id);
+create index idx_tasks_responder_id on public.tasks(responder_id);
+
+alter table public.tasks enable row level security;
+
+-- Policies
+create policy "tasks_involved_select" on public.tasks
+for select using (
+    responder_id = (select auth.uid()) or
+    exists (
+        select 1 from public.requests
+        where id = request_id
+        and user_id = (select auth.uid())
+    ) or
+    exists (
+        select 1 from public.offers
+        where id = offer_id
+        and user_id = (select auth.uid())
+    )
+);
+
+create policy "tasks_service_role_insert" on public.tasks
+for insert to service_role
+with check (true);
+
+create policy "tasks_involved_update" on public.tasks
+for update using (
+    responder_id = (select auth.uid()) or
+    exists (
+        select 1 from public.requests
+        where id = request_id
+        and user_id = (select auth.uid())
+    ) or
+    exists (
+        select 1 from public.offers
+        where id = offer_id
+        and user_id = (select auth.uid())
+    )
+);
+
+-- ==========================================
+-- 8. AUDIT LOGS
+-- ==========================================
+create table public.audit_logs (
+    id uuid default gen_random_uuid() primary key,
+    occurred_at timestamptz default now() not null,
+    user_id uuid references auth.users on delete set null,
+    table_name text not null,
+    record_id uuid not null,
+    action text check (action in ('INSERT', 'UPDATE', 'DELETE')) not null,
+    old_record jsonb,
+    new_record jsonb
+);
+
+create index idx_audit_user_id on public.audit_logs(user_id);
+create index idx_audit_record on public.audit_logs(table_name, record_id);
+create index idx_audit_date on public.audit_logs(occurred_at desc);
+
+-- Security: admin only via Supabase Dashboard
+alter table public.audit_logs enable row level security;
+
+create policy "audit_logs_service_role_select" on public.audit_logs
+for select to service_role using (true);
+
+create or replace function public.handle_audit_log()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+    insert into public.audit_logs (
+        user_id, table_name, record_id, action, old_record, new_record
+    )
+    values (
+        auth.uid(),
+        TG_TABLE_NAME,
+        coalesce(new.id, old.id),
+        TG_OP,
+        to_jsonb(old),
+        to_jsonb(new)
+    );
+    return coalesce(new, old);
+end;
+$$;
+
+create trigger requests_audit
+after insert or update or delete
+on public.requests for each row
+execute procedure public.handle_audit_log();
+
+create trigger offers_audit
+after insert or update or delete
+on public.offers for each row
+execute procedure public.handle_audit_log();
+
+create trigger tasks_audit
+after insert or update or delete
+on public.tasks for each row
+execute procedure public.handle_audit_log();
+
+-- ==========================================
+-- 9. AUTOMATION (Auto-Profile)
+-- ==========================================
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+    insert into public.profiles (id, email, full_name, phone_number)
+    values (
+        new.id,
+        new.email,
+        new.raw_user_meta_data->>'full_name',
+        new.raw_user_meta_data->>'phone_number'
+    );
+    return new;
+end;
+$$;
+
+create trigger on_auth_user_created
+after insert on auth.users for each row
+execute procedure public.handle_new_user();

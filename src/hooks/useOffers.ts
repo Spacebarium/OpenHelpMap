@@ -36,7 +36,7 @@ export function useOffers() {
         fetchOffers();
 
         const subscription = supabase
-            .channel("public:offers")
+            .channel("realtime:public:offers")
             .on(
                 "postgres_changes",
                 { event: "*", schema: "public", table: "offers" },
@@ -45,7 +45,9 @@ export function useOffers() {
                     fetchOffers();
                 },
             )
-            .subscribe();
+            .subscribe((status) => {
+                console.log("useOff subscription status:", status);
+            });
 
         return () => {
             supabase.removeChannel(subscription);
