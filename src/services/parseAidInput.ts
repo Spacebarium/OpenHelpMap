@@ -93,7 +93,7 @@ export async function parseAidInput(
     // 2. Setup Gemini AI in JSON mode
     const gemini = new GoogleGenerativeAI(apiKey);
     const model = gemini.getGenerativeModel({ 
-        model: "gemini-2.0-flash",
+        model: "gemini-3-flash-preview",
         generationConfig: { responseMimeType: "application/json" }
     });
 
