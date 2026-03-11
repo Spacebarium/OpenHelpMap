@@ -15,13 +15,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    color: #757575; /* Gray for inactive */
-    text-decoration: none; /* Important: NavLink is an <a> tag */
+    color: #757575;
+    text-decoration: none;
     font-size: 0.7rem;
     gap: 4px;
 }
 
-/* This class is applied automatically when the link is active */
 .active {
-    color: #ee981c; /* Your orange theme color */
+    color: #ee981c;
 }

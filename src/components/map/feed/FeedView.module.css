@@ -1,0 +1,76 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.tabBar {
+    display: flex;
+    align-items: center;
+    background: #f3f4f6;
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.tab {
+    flex: 1;
+    padding: 7px 0;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #6b7280;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.tab:hover {
+    color: #111;
+}
+
+.tabActiveRequest {
+    background: #ef4444;
+    color: white;
+}
+
+.tabActiveOffer {
+    background: #3b82f6;
+    color: white;
+}
+
+.filterBtn {
+    background: none;
+    border: none;
+    font-size: 16px;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.filterBtn:hover {
+    color: #111;
+    background: #e5e7eb;
+}
+
+.feed {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.empty {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 14px;
+    margin-top: 24px;
+}

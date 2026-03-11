@@ -4,22 +4,28 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import styles from "./MapPage.module.css";
 
-import { useRequests } from "../../hooks/useRequests";
-import { useOffers } from "../../hooks/useOffers";
-import RequestMarker from "../../components/map/RequestMarker";
-import OfferMarker from "../../components/map/OfferMarker";
-import CreatePostModal from "../../components/forms/CreatePostModal";
-import Toast from "../../components/ui/Toast";
-import BottomSheet from "../../components/map/BottomSheet";
-import type { Request } from "../../types/app";
-import type { Offer } from "../../types/app";
-import type { SnapPoint } from "../../components/map/BottomSheet";
+import { useRequests } from "@/hooks/useRequests";
+import { useOffers } from "@/hooks/useOffers";
+import RequestMarker from "@/components/map/RequestMarker";
+import OfferMarker from "@/components/map/OfferMarker";
+import CreatePostModal from "@/components/forms/CreatePostModal";
+import Toast from "@/components/ui/Toast";
+import BottomSheet from "@/components/map/feed/BottomSheet";
+import type { Request } from "@/types/app";
+import type { Offer } from "@/types/app";
+import type { SnapPoint } from "@/components/map/feed/BottomSheet";
+import UserLocation from "@/components/map/UserLocation";
+import SpeedDial from "@/components/map/SpeedDial";
 
-type AppMode = "view" | "targeting" | "filling_form" | "viewing_detail";
+type PostingStep = "idle" | "targeting" | "filling_form";
 type PostType = "request" | "offer" | null;
 
 const DEFAULT_CENTER: [number, number] = [3.139, 101.6869];
 const DEFAULT_ZOOM = 13;
+
+const initialCenter: [number, number] =
+    JSON.parse(sessionStorage.getItem("map:center") ?? "null") ?? DEFAULT_CENTER;
+const initialZoom = Number(sessionStorage.getItem("map:zoom")) || DEFAULT_ZOOM;
 
 function MapEventHandler({
     onMoveEnd,
@@ -36,17 +42,14 @@ function MapEventHandler({
 }
 
 export default function MapPage() {
-    const initialCenter: [number, number] =
-        JSON.parse(sessionStorage.getItem("map:center") ?? "null") ?? DEFAULT_CENTER;
-    const initialZoom = Number(sessionStorage.getItem("map:zoom")) || DEFAULT_ZOOM;
-
-    const [mode, setMode] = useState<AppMode>("view");
+    const [postingStep, setPostingStep] = useState<PostingStep>("idle");
     const [postType, setPostType] = useState<PostType>(null);
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [selectedCoords, setCoords] = useState<[number, number] | null>(null);
     const [selectedRequest, setSelectedRequest] = useState<Request | null>(null);
     const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
     const [snap, setSnap] = useState<SnapPoint>("collapsed");
+    const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+    const [speedDialOpen, setSpeedDialOpen] = useState(false);
     const mapRef = useRef<L.Map | null>(null);
 
     const { requests, createRequest, loading: reqLoading, error: reqError } = useRequests();
@@ -69,11 +72,41 @@ export default function MapPage() {
         }
     };
 
+    const handleSelectRequest = (request: Request) => {
+        setSelectedRequest(request);
+        setSelectedOffer(null);
+        setSnap("partial");
+        const [lng, lat] = request.location.coordinates;
+        mapRef.current?.flyTo([lat, lng], mapRef.current.getZoom(), { duration: 0.25 });
+    };
+
+    const handleSelectOffer = (offer: Offer) => {
+        setSelectedOffer(offer);
+        setSelectedRequest(null);
+        setSnap("partial");
+        const [lng, lat] = offer.location.coordinates;
+        mapRef.current?.flyTo([lat, lng], mapRef.current.getZoom(), { duration: 0.25 });
+    };
+
     const handleDeselect = () => {
         setSelectedRequest(null);
         setSelectedOffer(null);
         setSnap("collapsed");
-        setMode("view");
+    };
+
+    const handleBackToFeed = () => {
+        setSelectedRequest(null);
+        setSelectedOffer(null);
+    };
+
+    const handleSpeedDialOpen = (open: boolean) => {
+        setSpeedDialOpen(open);
+        if (open) setSnap("collapsed");
+    };
+
+    const handleSnapChange = (newSnap: SnapPoint) => {
+        setSnap(newSnap);
+        if (newSnap === "expanded" || newSnap === "partial") setSpeedDialOpen(false);
     };
 
     return (
@@ -90,6 +123,7 @@ export default function MapPage() {
                 style={{ height: "100%", width: "100%" }}
                 ref={mapRef}
             >
+                <UserLocation setUserPos={setUserLocation} />
                 <MapEventHandler onMoveEnd={handleMoveEnd} onZoomEnd={handleZoomEnd} />
                 <TileLayer
                     attribution="&copy; OpenStreetMap"
@@ -97,84 +131,33 @@ export default function MapPage() {
                 />
 
                 {requests.map((r) => (
-                    <RequestMarker
-                        key={r.id}
-                        data={r}
-                        onSelect={(request) => {
-                            setSelectedRequest(request);
-                            setSelectedOffer(null);
-                            setSnap("partial");
-
-                            const [lng, lat] = request.location.coordinates;
-                            mapRef.current?.flyTo([lat, lng], mapRef.current.getZoom(), {
-                                duration: 0.25,
-                            });
-                        }}
-                    />
+                    <RequestMarker key={r.id} data={r} onSelect={handleSelectRequest} />
                 ))}
                 {offers.map((o) => (
-                    <OfferMarker
-                        key={o.id}
-                        data={o}
-                        onSelect={(offer) => {
-                            setSelectedRequest(null);
-                            setSelectedOffer(offer);
-                            setSnap("partial");
-
-                            const [lng, lat] = offer.location.coordinates;
-                            mapRef.current?.flyTo([lat, lng], mapRef.current.getZoom(), {
-                                duration: 0.25,
-                            });
-                        }}
-                    />
+                    <OfferMarker key={o.id} data={o} onSelect={handleSelectOffer} />
                 ))}
             </MapContainer>
 
             <div className={styles.uiLayer}>
-                {mode === "targeting" && <div className={styles.crosshair}>+</div>}
+                {postingStep === "targeting" && <div className={styles.crosshair}>+</div>}
 
-                {mode === "view" && (
-                    <div className={styles.speedDialContainer}>
-                        <button
-                            className={styles.mainFab}
-                            onClick={() => setIsMenuOpen(!isMenuOpen)}
-                        >
-                            {isMenuOpen ? "×" : "+"}
-                        </button>
-
-                        {isMenuOpen && (
-                            <>
-                                <button
-                                    className={styles.miniFab}
-                                    onClick={() => {
-                                        setPostType("offer");
-                                        setMode("targeting");
-                                        setIsMenuOpen(false);
-                                    }}
-                                >
-                                    Offer Help
-                                </button>
-                                <button
-                                    className={styles.miniFab}
-                                    onClick={() => {
-                                        setPostType("request");
-                                        setMode("targeting");
-                                        setIsMenuOpen(false);
-                                    }}
-                                >
-                                    Request Help
-                                </button>
-                            </>
-                        )}
-                    </div>
+                {postingStep === "idle" && (
+                    <SpeedDial
+                        isOpen={speedDialOpen}
+                        onOpenChange={handleSpeedDialOpen}
+                        onSelectType={(type) => {
+                            setPostType(type);
+                            setPostingStep("targeting");
+                        }}
+                    />
                 )}
 
-                {mode === "targeting" && (
+                {postingStep === "targeting" && (
                     <div className={styles.centerActionContainer}>
                         <button
                             className={styles.cancelBtn}
                             onClick={() => {
-                                setMode("view");
+                                setPostingStep("idle");
                                 setPostType(null);
                             }}
                         >
@@ -186,7 +169,7 @@ export default function MapPage() {
                                 if (mapRef.current) {
                                     const mapCenter = mapRef.current.getCenter();
                                     setCoords([mapCenter.lat, mapCenter.lng]);
-                                    setMode("filling_form");
+                                    setPostingStep("filling_form");
                                 }
                             }}
                         >
@@ -195,20 +178,19 @@ export default function MapPage() {
                     </div>
                 )}
 
-                {mode === "filling_form" && selectedCoords && postType && (
+                {postingStep === "filling_form" && selectedCoords && postType && (
                     <CreatePostModal
                         type={postType}
                         coords={selectedCoords}
                         createRequest={createRequest}
                         createOffer={createOffer}
-                        // The modal needs a way to close itself (e.g., if the user clicks 'Cancel' inside the form)
                         onClose={() => {
-                            setMode("view");
+                            setPostingStep("idle");
                             setCoords(null);
                             setPostType(null);
                         }}
                         onSuccess={() => {
-                            setMode("view");
+                            setPostingStep("idle");
                             setCoords(null);
                             setPostType(null);
                         }}
@@ -217,12 +199,16 @@ export default function MapPage() {
 
                 <BottomSheet
                     snap={snap}
-                    onSnapChange={setSnap}
                     requests={requests}
                     offers={offers}
                     selectedRequest={selectedRequest}
                     selectedOffer={selectedOffer}
+                    userLocation={userLocation}
+                    onSnapChange={handleSnapChange}
+                    onSelectRequest={handleSelectRequest}
+                    onSelectOffer={handleSelectOffer}
                     onDeselect={handleDeselect}
+                    onBackToFeed={handleBackToFeed}
                 />
             </div>
         </div>

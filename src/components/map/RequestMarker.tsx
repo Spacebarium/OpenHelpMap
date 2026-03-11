@@ -1,7 +1,7 @@
 import { CircleMarker } from "react-leaflet";
-import type { Request } from "../../types/app";
-import { URGENCY_COLOURS } from "../../constants/labels";
-import type { RequestUrgency } from "../../constants/enums";
+import type { Request } from "@/types/app";
+import { URGENCY_COLOURS } from "@/constants/labels";
+import type { RequestUrgency } from "@/constants/enums";
 
 interface Props {
     data: Request;

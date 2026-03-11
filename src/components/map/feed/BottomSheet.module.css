@@ -1,7 +1,7 @@
 .sheet {
     pointer-events: auto;
     position: absolute;
-    bottom: 0;
+    bottom: env(safe-area-inset-bottom);
     left: 0;
     right: 0;
     background: white;
@@ -18,7 +18,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 10px 0 6px;
+    padding: 9px 0;
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -29,9 +29,9 @@
 }
 
 .handle {
-    width: 48px;
-    height: 4px;
-    background: #d1d5db;
+    width: 100px;
+    height: 6px;
+    background: #bdbfc2;
     border-radius: 999px;
 }
 

@@ -1,5 +1,5 @@
 import { CircleMarker } from "react-leaflet";
-import type { Offer } from "../../types/app";
+import type { Offer } from "@/types/app";
 
 interface Props {
     data: Offer;

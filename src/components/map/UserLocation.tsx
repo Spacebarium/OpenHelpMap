@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Marker, Popup, useMap } from "react-leaflet";
+import { useMap } from "react-leaflet";
 
 type Props = {
     setUserPos: (pos: [number, number]) => void;

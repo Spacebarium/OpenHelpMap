@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 import styles from "./AppLayout.module.css";
-import Navbar from "../components/layout/Navbar";
+import Navbar from "@/components/layout/Navbar";
 
 const AppLayout = () => {
     return (

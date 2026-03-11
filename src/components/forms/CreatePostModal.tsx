@@ -1,8 +1,8 @@
 import { useState } from "react";
 import styles from "./CreatePostModal.module.css";
-import { AID_CATEGORY, type AidCategory } from "../../constants/enums";
-import { CATEGORY_LABELS } from "../../constants/labels";
-import type { GeoJSONPoint, NewRequest, NewOffer } from "../../types/app";
+import { AID_CATEGORY, type AidCategory } from "@/constants/enums";
+import { CATEGORY_LABELS } from "@/constants/labels";
+import type { GeoJSONPoint, NewRequest, NewOffer } from "@/types/app";
 
 interface Props {
     type: "request" | "offer";

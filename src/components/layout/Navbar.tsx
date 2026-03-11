@@ -6,7 +6,7 @@ const Navbar = () => {
     return (
         <nav className={styles.bottomNav}>
             <NavLink
-                to="/map"
+                to="/"
                 className={({ isActive }) =>
                     isActive ? `${styles.navItem} ${styles.active}` : styles.navItem
                 }

@@ -1,0 +1,63 @@
+.card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-left: 8px solid;
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: background 0.15s ease;
+}
+
+.card:active {
+    background: #f9fafb;
+}
+
+.tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    transform: translateX(-4px);
+}
+
+.tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+    background: #9ca3af;
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111;
+    flex: 1;
+}
+
+.chevron {
+    font-size: 20px;
+    color: #9ca3af;
+    line-height: 1;
+}
+
+.meta {
+    display: flex;
+    gap: 6px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.meta span:not(:last-child)::after {
+    content: " ·";
+}

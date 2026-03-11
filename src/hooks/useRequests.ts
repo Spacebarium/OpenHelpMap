@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import { supabase } from "../services/supabase";
-import { REQUEST_STATUS, type RequestStatus } from "../constants/enums";
+import { supabase } from "@/services/supabase";
+import { REQUEST_STATUS, type RequestStatus } from "@/constants/enums";
 import { useAuth } from "./useAuth";
-import type { NewRequest, Request } from "../types/app";
+import type { NewRequest, Request, RequestWithContact } from "@/types/app";
 
 export function useRequests() {
     const [requests, setRequests] = useState<Request[]>([]);
@@ -10,7 +10,7 @@ export function useRequests() {
     const [error, setError] = useState<string | null>(null);
     const { user } = useAuth();
 
-    // FETCH ALL OPEN REQUESTS
+    // FETCH ALL OPEN REQUESTS (with respective username)
     const fetchRequests = useCallback(async (showLoading = true) => {
         try {
             if (showLoading) setLoading(true);
@@ -18,7 +18,7 @@ export function useRequests() {
 
             const { data, error } = await supabase
                 .from("visible_requests") // uses view, excludes soft-deleted
-                .select("*")
+                .select("*, profiles:user_id (full_name)")
                 .eq("status", REQUEST_STATUS.OPEN)
                 .order("created_at", { ascending: false });
 
@@ -55,7 +55,7 @@ export function useRequests() {
     }, [fetchRequests]);
 
     // FETCH SINGLE REQUEST BY ID (joins profile for contact info display)
-    const getRequest = useCallback(async (id: string) => {
+    const fetchRequest = useCallback(async (id: string): Promise<RequestWithContact | null> => {
         const { data, error } = await supabase
             .from("visible_requests")
             .select("*, profiles:user_id (full_name, phone_number)")
@@ -63,11 +63,11 @@ export function useRequests() {
             .single();
 
         if (error) throw error;
-        return data;
+        return data as RequestWithContact;
     }, []);
 
     // FETCH ALL REQUESTS CREATED BY USER
-    const getUserRequests = useCallback(async (user_id: string) => {
+    const fetchUserRequests = useCallback(async (user_id: string) => {
         const { data, error } = await supabase
             .from("visible_requests")
             .select("*")
@@ -134,8 +134,8 @@ export function useRequests() {
         loading,
         error,
         fetchRequests,
-        getRequest,
-        getUserRequests,
+        fetchRequest,
+        fetchUserRequests,
         createRequest,
         updateRequestStatus,
         deleteRequest,

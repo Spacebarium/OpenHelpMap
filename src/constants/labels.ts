@@ -13,3 +13,9 @@ export const URGENCY_COLOURS: Record<RequestUrgency, string> = {
     medium: "#f97316",
     high: "#ef4444",
 };
+
+export const URGENCY_LABELS: Record<RequestUrgency, string> = {
+    low: "Low",
+    medium: "Medium",
+    high: "Urgent",
+};

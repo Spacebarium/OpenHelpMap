@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import { supabase } from "../services/supabase";
-import { OFFER_STATUS, type OfferStatus } from "../constants/enums";
+import { supabase } from "@/services/supabase";
+import { OFFER_STATUS, type OfferStatus } from "@/constants/enums";
 import { useAuth } from "./useAuth";
-import type { NewOffer, Offer } from "../types/app";
+import type { NewOffer, Offer, OfferWithContact } from "@/types/app";
 
 export function useOffers() {
     const [offers, setOffers] = useState<Offer[]>([]);
@@ -10,7 +10,7 @@ export function useOffers() {
     const [error, setError] = useState<string | null>(null);
     const { user } = useAuth();
 
-    // FETCH ALL AVAILABLE OFFERS
+    // FETCH ALL AVAILABLE OFFERS (with respective username)
     const fetchOffers = useCallback(async (showLoading = true) => {
         try {
             if (showLoading) setLoading(true);
@@ -18,7 +18,7 @@ export function useOffers() {
 
             const { data, error } = await supabase
                 .from("visible_offers") // uses view, excludes soft-deleted
-                .select("*")
+                .select("*, profiles:user_id (full_name)")
                 .eq("status", OFFER_STATUS.AVAILABLE)
                 .order("created_at", { ascending: false });
 
@@ -55,7 +55,7 @@ export function useOffers() {
     }, [fetchOffers]);
 
     // FETCH SINGLE OFFER BY ID (joins profile for contact info display)
-    const fetchOffer = useCallback(async (id: string) => {
+    const fetchOffer = useCallback(async (id: string): Promise<OfferWithContact | null> => {
         const { data, error } = await supabase
             .from("visible_offers")
             .select("*, profiles:user_id (full_name, phone_number)")
@@ -63,7 +63,7 @@ export function useOffers() {
             .single();
 
         if (error) throw error;
-        return data;
+        return data as OfferWithContact;
     }, []);
 
     // FETCH ALL OFFERS CREATED BY USER

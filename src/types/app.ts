@@ -10,6 +10,7 @@ type RequestInsert = Database["public"]["Tables"]["requests"]["Insert"];
 
 export type Request = Omit<RequestRow, "location"> & {
     location: GeoJSONPoint;
+    profiles: { full_name: string } | null;
 };
 
 export type NewRequest = Omit<
@@ -19,11 +20,17 @@ export type NewRequest = Omit<
     location: GeoJSONPoint;
 };
 
+export type RequestWithContact = Omit<RequestRow, "location"> & {
+    location: GeoJSONPoint;
+    profiles: { full_name: string; phone_number: string | null } | null;
+};
+
 type OfferRow = Database["public"]["Tables"]["offers"]["Row"];
 type OfferInsert = Database["public"]["Tables"]["offers"]["Insert"];
 
 export type Offer = Omit<OfferRow, "location"> & {
     location: GeoJSONPoint;
+    profiles: { full_name: string } | null;
 };
 
 export type NewOffer = Omit<
@@ -31,4 +38,9 @@ export type NewOffer = Omit<
     "id" | "created_at" | "deleted_at" | "user_id" | "status" | "embedding"
 > & {
     location: GeoJSONPoint;
+};
+
+export type OfferWithContact = Omit<OfferRow, "location"> & {
+    location: GeoJSONPoint;
+    profiles: { full_name: string; phone_number: string | null } | null;
 };

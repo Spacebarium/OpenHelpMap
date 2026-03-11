@@ -1,22 +1,29 @@
 import { useRef, useState } from "react";
-import type { Request, Offer } from "../../types/app";
+import type { Request, Offer } from "@/types/app";
 import styles from "./BottomSheet.module.css";
+import FeedView from "./FeedView";
+import RequestDetail from "@/components/map/detail/RequestDetail";
+import OfferDetail from "@/components/map/detail/OfferDetail";
 
 export type SnapPoint = "collapsed" | "partial" | "expanded";
 
 interface Props {
-    snap: SnapPoint;
-    onSnapChange: (snap: SnapPoint) => void;
     requests: Request[];
     offers: Offer[];
+    snap: SnapPoint;
     selectedRequest: Request | null;
     selectedOffer: Offer | null;
+    userLocation: [number, number] | null;
+    onSnapChange: (snap: SnapPoint) => void;
+    onSelectRequest: (request: Request) => void;
+    onSelectOffer: (offer: Offer) => void;
     onDeselect: () => void;
+    onBackToFeed: () => void;
 }
 
 const SNAP_PERCENT: Record<SnapPoint, number> = {
-    collapsed: 0.04,
-    partial: 0.3,
+    collapsed: 0.035,
+    partial: 0.36,
     expanded: 0.8,
 };
 
@@ -24,14 +31,19 @@ const SNAP_ORDER: SnapPoint[] = ["collapsed", "partial", "expanded"];
 const TAP_THRESHOLD = 8; // px, movement below this is treated as a tap
 
 export default function BottomSheet({
-    snap,
-    onSnapChange,
     requests,
     offers,
+    snap,
     selectedRequest,
     selectedOffer,
+    userLocation,
+    onSnapChange,
+    onSelectRequest,
+    onSelectOffer,
     onDeselect,
+    onBackToFeed,
 }: Props) {
+    const [activeTab, setActiveTab] = useState<"requests" | "offers">("requests");
     const [dragHeight, setDragHeight] = useState<number | null>(null);
     const isDragging = useRef(false);
     const dragStartY = useRef(0);
@@ -131,6 +143,7 @@ export default function BottomSheet({
                     <div>snap: {snap}</div>
                     <div>displayHeight: {displayHeight}</div>
                     <div>dragHeight: {dragHeight ?? "null"}</div>
+                    {/* eslint-disable-next-line */}
                     <div>hasMoved: {String(hasMoved.current)}</div>
                     <div>hasSelection: {String(hasSelection)}</div>
                     <div>selectedRequest: {selectedRequest?.id ?? "null"}</div>
@@ -159,28 +172,33 @@ export default function BottomSheet({
                 <div className={styles.content}>
                     {hasSelection ? (
                         <div className={styles.detailView}>
-                            <button className={styles.backBtn} onClick={onDeselect}>
+                            <button className={styles.backBtn} onClick={onBackToFeed}>
                                 ← Back to feed
                             </button>
                             {selectedRequest && (
-                                <div>
-                                    <h3>{selectedRequest.title}</h3>
-                                    <p>{selectedRequest.description}</p>
-                                    {/* RequestDetail component goes here */}
-                                </div>
+                                <RequestDetail
+                                    requestId={selectedRequest.id}
+                                    userLocation={userLocation}
+                                ></RequestDetail>
                             )}
                             {selectedOffer && (
-                                <div>
-                                    <h3>{selectedOffer.title}</h3>
-                                    <p>{selectedOffer.description}</p>
-                                    {/* OfferDetail component goes here */}
-                                </div>
+                                <OfferDetail
+                                    offerId={selectedOffer.id}
+                                    userLocation={userLocation}
+                                ></OfferDetail>
                             )}
                         </div>
                     ) : (
                         <div className={styles.feedView}>
-                            {/* Tabs and feed list go here */}
-                            <p className={styles.placeholder}>Feed coming soon</p>
+                            <FeedView
+                                requests={requests}
+                                offers={offers}
+                                userLocation={userLocation}
+                                activeTab={activeTab}
+                                onSelectRequest={onSelectRequest}
+                                onSelectOffer={onSelectOffer}
+                                onTabChange={setActiveTab}
+                            />
                         </div>
                     )}
                 </div>
