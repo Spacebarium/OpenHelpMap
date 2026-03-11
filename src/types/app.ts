@@ -44,3 +44,7 @@ export type OfferWithContact = Omit<OfferRow, "location"> & {
     location: GeoJSONPoint;
     profiles: { full_name: string; phone_number: string | null } | null;
 };
+
+type TaskRow = Database["public"]["Tables"]["tasks"]["Row"];
+
+export type Task = TaskRow;

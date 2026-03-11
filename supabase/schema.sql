@@ -9,6 +9,8 @@ drop trigger if exists tasks_audit on public.tasks;
 drop trigger if exists on_auth_user_created on auth.users;
 drop function if exists public.handle_audit_log;
 drop function if exists public.handle_new_user;
+drop function if exists public.create_task_for_request;
+drop function if exists public.create_task_for_offer;
 drop table if exists public.audit_logs;
 drop table if exists public.tasks cascade;
 drop table if exists public.requests cascade;
@@ -304,3 +306,54 @@ $$;
 create trigger on_auth_user_created
 after insert on auth.users for each row
 execute procedure public.handle_new_user();
+
+-- ==========================================
+-- 10. TASK CREATION (Atomic)
+-- ==========================================
+create or replace function public.create_task_for_request(
+    p_request_id uuid,
+    p_responder_id uuid
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    v_task_id uuid;
+begin
+    insert into public.tasks (request_id, responder_id)
+    values (p_request_id, p_responder_id)
+    returning id into v_task_id;
+
+    update public.requests
+    set status = 'in_progress'
+    where id = p_request_id;
+
+    return v_task_id;
+end;
+$$;
+
+create or replace function public.create_task_for_offer(
+    p_offer_id uuid,
+    p_responder_id uuid
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    v_task_id uuid;
+begin
+    insert into public.tasks (offer_id, responder_id)
+    values (p_offer_id, p_responder_id)
+    returning id into v_task_id;
+
+    update public.offers
+    set status = 'claimed'
+    where id = p_offer_id;
+
+    return v_task_id;
+end;
+$$;

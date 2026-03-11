@@ -59,13 +59,13 @@ export default function CreatePostModal({ type, coords, createRequest, createOff
 
         if (type === "request") {
             const finalPayload = { ...basePayload, urgency_level: urgencyLevel } as NewRequest;
-            console.log("Submitting Request:", finalPayload);
+            // console.log("Submitting Request:", finalPayload);
             const result = await createRequest(finalPayload);
             if (result.success) onSuccess();
             else console.error(result.error);
         } else {
             const finalPayload = { ...basePayload, is_pickup_allowed: isPickupAllowed } as NewOffer;
-            console.log("Submitting Offer:", finalPayload);
+            // console.log("Submitting Offer:", finalPayload);
             const result = await createOffer(finalPayload);
             if (result.success) onSuccess();
             else console.error(result.error);

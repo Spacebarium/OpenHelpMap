@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useOffers } from "@/hooks/useOffers";
 import { useAuth } from "@/hooks/useAuth";
+import { useTasks } from "@/hooks/useTasks";
 import type { OfferWithContact } from "@/types/app";
 import { CATEGORY_LABELS } from "@/constants/labels";
 import { getDistanceKm } from "@/utils/distance";
@@ -9,14 +10,16 @@ import styles from "./Detail.module.css";
 interface Props {
     offerId: string;
     userLocation: [number, number] | null;
+    onSuccess: () => void;
 }
 
 const OFFER_COLOUR = "#3b82f6";
 
-export default function OfferDetail({ offerId, userLocation }: Props) {
+export default function OfferDetail({ offerId, userLocation, onSuccess }: Props) {
     const [data, setData] = useState<OfferWithContact | null>(null);
     const [loading, setLoading] = useState(true);
     const { fetchOffer } = useOffers();
+    const { respondToRequest, loading: submitting } = useTasks();
     const { user } = useAuth();
 
     useEffect(() => {
@@ -70,9 +73,12 @@ export default function OfferDetail({ offerId, userLocation }: Props) {
                 <button
                     className={styles.actionBtn}
                     style={{ backgroundColor: OFFER_COLOUR }}
-                    onClick={() => console.log("Claim offer", data.id)}
+                    onClick={async () => {
+                        const result = await respondToRequest(data.id);
+                        if (result.success) onSuccess();
+                    }}
                 >
-                    Claim Offer
+                    {submitting ? "Claiming..." : "Claiming Offer"}
                 </button>
             )}
         </div>

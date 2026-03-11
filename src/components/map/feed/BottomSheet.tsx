@@ -19,6 +19,7 @@ interface Props {
     onSelectOffer: (offer: Offer) => void;
     onDeselect: () => void;
     onBackToFeed: () => void;
+    onTaskSuccess: () => void;
 }
 
 const SNAP_PERCENT: Record<SnapPoint, number> = {
@@ -42,6 +43,7 @@ export default function BottomSheet({
     onSelectOffer,
     onDeselect,
     onBackToFeed,
+    onTaskSuccess,
 }: Props) {
     const [activeTab, setActiveTab] = useState<"requests" | "offers">("requests");
     const [dragHeight, setDragHeight] = useState<number | null>(null);
@@ -123,7 +125,7 @@ export default function BottomSheet({
 
     return (
         <>
-            {import.meta.env.DEV && (
+            {/* {import.meta.env.DEV && (
                 <div
                     style={{
                         position: "fixed",
@@ -143,13 +145,12 @@ export default function BottomSheet({
                     <div>snap: {snap}</div>
                     <div>displayHeight: {displayHeight}</div>
                     <div>dragHeight: {dragHeight ?? "null"}</div>
-                    {/* eslint-disable-next-line */}
                     <div>hasMoved: {String(hasMoved.current)}</div>
                     <div>hasSelection: {String(hasSelection)}</div>
                     <div>selectedRequest: {selectedRequest?.id ?? "null"}</div>
                     <div>selectedOffer: {selectedOffer?.id ?? "null"}</div>
                 </div>
-            )}
+            )} */}
 
             <div
                 className={styles.sheet}
@@ -179,12 +180,14 @@ export default function BottomSheet({
                                 <RequestDetail
                                     requestId={selectedRequest.id}
                                     userLocation={userLocation}
+                                    onSuccess={onTaskSuccess}
                                 ></RequestDetail>
                             )}
                             {selectedOffer && (
                                 <OfferDetail
                                     offerId={selectedOffer.id}
                                     userLocation={userLocation}
+                                    onSuccess={onTaskSuccess}
                                 ></OfferDetail>
                             )}
                         </div>

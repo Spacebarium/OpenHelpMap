@@ -52,8 +52,14 @@ export default function MapPage() {
     const [speedDialOpen, setSpeedDialOpen] = useState(false);
     const mapRef = useRef<L.Map | null>(null);
 
-    const { requests, createRequest, loading: reqLoading, error: reqError } = useRequests();
-    const { offers, createOffer, loading: offLoading, error: offError } = useOffers();
+    const {
+        requests,
+        createRequest,
+        fetchRequests,
+        loading: reqLoading,
+        error: reqError,
+    } = useRequests();
+    const { offers, createOffer, fetchOffers, loading: offLoading, error: offError } = useOffers();
     const isLoading = reqLoading || offLoading;
     const errorMessage = reqError || offError;
 
@@ -73,6 +79,7 @@ export default function MapPage() {
     };
 
     const handleSelectRequest = (request: Request) => {
+        setSpeedDialOpen(false);
         setSelectedRequest(request);
         setSelectedOffer(null);
         setSnap("partial");
@@ -81,6 +88,7 @@ export default function MapPage() {
     };
 
     const handleSelectOffer = (offer: Offer) => {
+        setSpeedDialOpen(false);
         setSelectedOffer(offer);
         setSelectedRequest(null);
         setSnap("partial");
@@ -102,11 +110,27 @@ export default function MapPage() {
     const handleSpeedDialOpen = (open: boolean) => {
         setSpeedDialOpen(open);
         if (open) setSnap("collapsed");
+        setSelectedRequest(null);
+        setSelectedOffer(null);
     };
 
     const handleSnapChange = (newSnap: SnapPoint) => {
         setSnap(newSnap);
         if (newSnap === "expanded" || newSnap === "partial") setSpeedDialOpen(false);
+    };
+
+    const handleTaskSuccess = () => {
+        fetchRequests(false);
+        fetchOffers(false);
+        handleBackToFeed();
+    };
+
+    const handlePostSuccess = () => {
+        setPostingStep("idle");
+        setCoords(null);
+        setPostType(null);
+        fetchRequests(false);
+        fetchOffers(false);
     };
 
     return (
@@ -137,6 +161,31 @@ export default function MapPage() {
                     <OfferMarker key={o.id} data={o} onSelect={handleSelectOffer} />
                 ))}
             </MapContainer>
+
+            {import.meta.env.DEV && (
+                <div
+                    style={{
+                        position: "fixed",
+                        top: 8,
+                        left: 8,
+                        background: "rgba(0,0,0,0.6)",
+                        color: "#fff",
+                        fontSize: 11,
+                        fontFamily: "monospace",
+                        padding: "6px 10px",
+                        borderRadius: 6,
+                        zIndex: 9999,
+                        pointerEvents: "none",
+                        lineHeight: 1.8,
+                    }}
+                >
+                    <div>snap: {snap}</div>
+                    <div>postingStep: {postingStep}</div>
+                    <div>speedDialOpen: {String(speedDialOpen)}</div>
+                    <div>selectedRequest: {selectedRequest?.id ?? "null"}</div>
+                    <div>selectedOffer: {selectedOffer?.id ?? "null"}</div>
+                </div>
+            )}
 
             <div className={styles.uiLayer}>
                 {postingStep === "targeting" && <div className={styles.crosshair}>+</div>}
@@ -189,11 +238,7 @@ export default function MapPage() {
                             setCoords(null);
                             setPostType(null);
                         }}
-                        onSuccess={() => {
-                            setPostingStep("idle");
-                            setCoords(null);
-                            setPostType(null);
-                        }}
+                        onSuccess={handlePostSuccess}
                     />
                 )}
 
@@ -209,6 +254,7 @@ export default function MapPage() {
                     onSelectOffer={handleSelectOffer}
                     onDeselect={handleDeselect}
                     onBackToFeed={handleBackToFeed}
+                    onTaskSuccess={handleTaskSuccess}
                 />
             </div>
         </div>

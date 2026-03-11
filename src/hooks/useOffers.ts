@@ -35,19 +35,22 @@ export function useOffers() {
     useEffect(() => {
         fetchOffers();
 
-        const subscription = supabase
-            .channel("realtime:public:offers")
-            .on(
-                "postgres_changes",
-                { event: "*", schema: "public", table: "offers" },
-                (payload) => {
-                    console.log("Real-time change received!", payload);
+        let subscription: ReturnType<typeof supabase.channel>;
+
+        const subscribe = () => {
+            subscription = supabase
+                .channel(`realtime:public:offers:${Date.now()}`)
+                .on("postgres_changes", { event: "*", schema: "public", table: "offers" }, () => {
                     fetchOffers(false);
-                },
-            )
-            .subscribe((status) => {
-                console.log("useOff subscription status:", status);
-            });
+                })
+                .subscribe((status) => {
+                    if (status === "CLOSED" || status === "CHANNEL_ERROR") {
+                        setTimeout(subscribe, 2000);
+                    }
+                });
+        };
+
+        subscribe();
 
         return () => {
             supabase.removeChannel(subscription);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRequests } from "@/hooks/useRequests";
 import { useAuth } from "@/hooks/useAuth";
+import { useTasks } from "@/hooks/useTasks";
 import type { RequestWithContact } from "@/types/app";
 import type { RequestUrgency } from "@/constants/enums";
 import { CATEGORY_LABELS, URGENCY_COLOURS, URGENCY_LABELS } from "@/constants/labels";
@@ -10,12 +11,14 @@ import styles from "./Detail.module.css";
 interface Props {
     requestId: string;
     userLocation: [number, number] | null;
+    onSuccess: () => void;
 }
 
-export default function RequestDetail({ requestId, userLocation }: Props) {
+export default function RequestDetail({ requestId, userLocation, onSuccess }: Props) {
     const [data, setData] = useState<RequestWithContact | null>(null);
     const [loading, setLoading] = useState(true);
     const { fetchRequest } = useRequests();
+    const { respondToRequest, loading: submitting } = useTasks();
     const { user } = useAuth();
 
     useEffect(() => {
@@ -68,9 +71,12 @@ export default function RequestDetail({ requestId, userLocation }: Props) {
                 <button
                     className={styles.actionBtn}
                     style={{ backgroundColor: "#EF4444" }}
-                    onClick={() => console.log("Respond to request", data.id)}
+                    onClick={async () => {
+                        const result = await respondToRequest(data.id);
+                        if (result.success) onSuccess();
+                    }}
                 >
-                    Accept Request
+                    {submitting ? "Responding..." : "Respond to Request"}
                 </button>
             )}
         </div>
