@@ -11,9 +11,9 @@ export function useOffers() {
     const { user } = useAuth();
 
     // FETCH ALL AVAILABLE OFFERS
-    const fetchOffers = useCallback(async () => {
+    const fetchOffers = useCallback(async (showLoading = true) => {
         try {
-            setLoading(true);
+            if (showLoading) setLoading(true);
             setError(null);
 
             const { data, error } = await supabase
@@ -42,7 +42,7 @@ export function useOffers() {
                 { event: "*", schema: "public", table: "offers" },
                 (payload) => {
                     console.log("Real-time change received!", payload);
-                    fetchOffers();
+                    fetchOffers(false);
                 },
             )
             .subscribe((status) => {

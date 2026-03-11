@@ -7,13 +7,7 @@ export const REQUEST_STATUS = {
 
 export type RequestStatus = (typeof REQUEST_STATUS)[keyof typeof REQUEST_STATUS];
 
-export const REQUEST_URGENCY = {
-    LOW: "low",
-    MEDIUM: "medium",
-    HIGH: "high",
-} as const;
-
-export type RequestUrgency = (typeof REQUEST_URGENCY)[keyof typeof REQUEST_URGENCY];
+export type RequestUrgency = "low" | "medium" | "high";
 
 export const OFFER_STATUS = {
     AVAILABLE: "available",

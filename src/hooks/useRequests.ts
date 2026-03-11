@@ -11,9 +11,9 @@ export function useRequests() {
     const { user } = useAuth();
 
     // FETCH ALL OPEN REQUESTS
-    const fetchRequests = useCallback(async () => {
+    const fetchRequests = useCallback(async (showLoading = true) => {
         try {
-            setLoading(true);
+            if (showLoading) setLoading(true);
             setError(null);
 
             const { data, error } = await supabase
@@ -42,7 +42,7 @@ export function useRequests() {
                 { event: "*", schema: "public", table: "requests" },
                 (payload) => {
                     console.log("Real-time change received!", payload);
-                    fetchRequests();
+                    fetchRequests(false);
                 },
             )
             .subscribe((status) => {

@@ -1,51 +1,33 @@
-import { CircleMarker, Popup } from "react-leaflet";
+import { CircleMarker } from "react-leaflet";
 import type { Request } from "../../types/app";
+import { URGENCY_COLOURS } from "../../constants/labels";
+import type { RequestUrgency } from "../../constants/enums";
 
 interface Props {
     data: Request;
+    onSelect: (request: Request) => void;
 }
 
-export default function RequestMarker({ data }: Props) {
-    if (!data.location || !data.location.coordinates) return null;
+export default function RequestMarker({ data, onSelect }: Props) {
+    if (!data.location?.coordinates) return null;
 
     const [lng, lat] = data.location.coordinates;
+    const colour = URGENCY_COLOURS[data.urgency_level as RequestUrgency];
 
     return (
         <CircleMarker
             center={[lat, lng]}
             radius={10}
             pathOptions={{
-                color: "red",
-                fillColor: "#ef4444",
+                color: colour,
+                fillColor: colour,
                 fillOpacity: 0.7,
                 weight: 1,
             }}
+            eventHandlers={{
+                click: () => onSelect(data),
+            }}
         >
-            <Popup>
-                <div style={{ minWidth: "150px" }}>
-                    <h3 style={{ margin: "0 0 5px 0", fontSize: "16px" }}>{data.title}</h3>
-                    <p style={{ margin: "0 0 10px 0", color: "#555" }}>
-                        {data.category} •{" "}
-                        <span style={{ textTransform: "capitalize" }}>{data.urgency_level}</span>
-                    </p>
-
-                    {/* FUTURE: This is where the "Help" button goes */}
-                    <button
-                        style={{
-                            width: "100%",
-                            padding: "5px",
-                            backgroundColor: "#ef4444",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "4px",
-                            cursor: "pointer",
-                        }}
-                        onClick={() => console.log("Open Details for", data.id)}
-                    >
-                        View Details
-                    </button>
-                </div>
-            </Popup>
         </CircleMarker>
     );
 }
