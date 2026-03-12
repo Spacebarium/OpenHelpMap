@@ -2,7 +2,7 @@ import type { Request } from "@/types/app";
 import { CATEGORY_LABELS, URGENCY_COLOURS, URGENCY_LABELS } from "@/constants/labels";
 import styles from "./FeedItem.module.css";
 import type { RequestUrgency } from "@/constants/enums";
-import { formatTimeAgo } from "@/utils/time";
+import { formatDateTime } from "@/utils/time";
 
 interface Props {
     data: Request;
@@ -12,7 +12,7 @@ interface Props {
 
 export default function RequestFeedItem({ data, distanceKm, onSelect }: Props) {
     const borderColour = URGENCY_COLOURS[data.urgency_level as RequestUrgency];
-    const timeAgo = formatTimeAgo(data.created_at);
+    const timeAgo = formatDateTime(data.created_at);
 
     return (
         <div

@@ -1,7 +1,7 @@
 import type { Offer } from "@/types/app";
 import { CATEGORY_LABELS } from "@/constants/labels";
 import styles from "./FeedItem.module.css";
-import { formatTimeAgo } from "@/utils/time";
+import { formatDateTime } from "@/utils/time";
 
 interface Props {
     data: Offer;
@@ -12,7 +12,7 @@ interface Props {
 const OFFER_BORDER_COLOUR = "#3b82f6";
 
 export default function OfferFeedItem({ data, distanceKm, onSelect }: Props) {
-    const timeAgo = formatTimeAgo(data.created_at);
+    const timeAgo = formatDateTime(data.created_at);
 
     return (
         <div

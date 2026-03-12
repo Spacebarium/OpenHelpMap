@@ -1,5 +1,4 @@
 import type { Request, Offer } from "@/types/app";
-import { REQUEST_STATUS } from "@/constants/enums";
 import { getDistanceKm } from "@/utils/distance";
 import RequestFeedItem from "./RequestFeedItem";
 import OfferFeedItem from "./OfferFeedItem";

@@ -57,6 +57,7 @@ Deno.serve(async (req) => {
             if (error || !request) return json({ error: "Request not found" }, 404);
             if (request.user_id === user.id)
                 return json({ error: "Cannot respond to your own request" }, 403);
+            if (request.status !== "open") return json({ error: "Request is no longer open" }, 409);
         } else {
             const { data: offer, error } = await serviceClient
                 .from("offers")
@@ -67,6 +68,8 @@ Deno.serve(async (req) => {
             if (error || !offer) return json({ error: "Offer not found" }, 404);
             if (offer.user_id === user.id)
                 return json({ error: "Cannot claim your own offer" }, 403);
+            if (offer.status !== "available")
+                return json({ error: "Offer is no longer available" }, 409);
         }
 
         // --- Create task atomically via RPC ---

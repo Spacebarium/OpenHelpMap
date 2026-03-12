@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { supabase } from "@/services/supabase";
 import type { Task } from "@/types/app";
+import { REQUEST_STATUS, OFFER_STATUS } from "@/constants/enums";
 
 interface TaskResult {
     success: boolean;
@@ -62,5 +63,59 @@ export function useTasks() {
         }
     }, []);
 
-    return { respondToRequest, claimOffer, loading, error };
+    const markRequestDone = useCallback(async (request_id: string): Promise<TaskResult> => {
+    setLoading(true);
+    setError(null);
+    try {
+        const { error } = await supabase
+            .from("tasks")
+            .update({ status: "completed", completed_at: new Date().toISOString() })
+            .eq("request_id", request_id)
+            .eq("status", "active");
+
+        if (error) throw error;
+
+        await supabase
+            .from("requests")
+            .update({ status: REQUEST_STATUS.COMPLETED })
+            .eq("id", request_id);
+
+        return { success: true };
+    } catch (err) {
+        const message = (err as Error).message ?? "Unexpected error";
+        setError(message);
+        return { success: false, error: message };
+    } finally {
+        setLoading(false);
+    }
+}, []);
+
+const markOfferDone = useCallback(async (offer_id: string): Promise<TaskResult> => {
+    setLoading(true);
+    setError(null);
+    try {
+        const { error } = await supabase
+            .from("tasks")
+            .update({ status: "completed", completed_at: new Date().toISOString() })
+            .eq("offer_id", offer_id)
+            .eq("status", "active");
+
+        if (error) throw error;
+
+        await supabase
+            .from("offers")
+            .update({ status: OFFER_STATUS.COLLECTED })
+            .eq("id", offer_id);
+
+        return { success: true };
+    } catch (err) {
+        const message = (err as Error).message ?? "Unexpected error";
+        setError(message);
+        return { success: false, error: message };
+    } finally {
+        setLoading(false);
+    }
+}, []);
+
+    return { respondToRequest, claimOffer, markRequestDone, markOfferDone, loading, error };
 }

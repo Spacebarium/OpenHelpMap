@@ -19,7 +19,7 @@ export default function OfferDetail({ offerId, userLocation, onSuccess }: Props)
     const [data, setData] = useState<OfferWithContact | null>(null);
     const [loading, setLoading] = useState(true);
     const { fetchOffer } = useOffers();
-    const { respondToRequest, loading: submitting } = useTasks();
+    const { claimOffer, loading: submitting } = useTasks();
     const { user } = useAuth();
 
     useEffect(() => {
@@ -74,7 +74,7 @@ export default function OfferDetail({ offerId, userLocation, onSuccess }: Props)
                     className={styles.actionBtn}
                     style={{ backgroundColor: OFFER_COLOUR }}
                     onClick={async () => {
-                        const result = await respondToRequest(data.id);
+                        const result = await claimOffer(data.id);
                         if (result.success) onSuccess();
                     }}
                 >

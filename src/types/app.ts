@@ -46,5 +46,24 @@ export type OfferWithContact = Omit<OfferRow, "location"> & {
 };
 
 type TaskRow = Database["public"]["Tables"]["tasks"]["Row"];
-
 export type Task = TaskRow;
+
+type LinkedRequest = Pick<
+    Request,
+    "id" | "title" | "category" | "urgency_level" | "location" | "user_id"
+> & {
+    profiles: { full_name: string; phone_number: string | null } | null;
+};
+
+type LinkedOffer = Pick<Offer, "id" | "title" | "category" | "location" | "user_id"> & {
+    profiles: { full_name: string; phone_number: string | null } | null;
+};
+
+export type ActivityTask = TaskRow & {
+    request: LinkedRequest | null;
+    offer: LinkedOffer | null;
+    responder: { full_name: string; phone_number: string | null } | null;
+};
+
+type NotificationRow = Database["public"]["Tables"]["notifications"]["Row"];
+export type Notification = NotificationRow;
