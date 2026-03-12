@@ -1,0 +1,201 @@
+.uiLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+.crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 32px;
+    text-shadow: 0 0 4px white;
+}
+
+.speedDialContainer {
+    position: absolute;
+    bottom: 30px;
+    right: 20px;
+    display: flex;
+    flex-direction: column-reverse; /* upward stack items */
+    align-items: center;
+    gap: 15px;
+    pointer-events: auto;
+    z-index: 1000;
+}
+
+.mainFab {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    font-size: 24px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+}
+
+.miniFab {
+    padding: 10px 15px;
+    border-radius: 16px;
+    background-color: white;
+    color: #2563eb;
+    border: 1px solid #2563eb;
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+}
+
+.centerActionContainer {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    pointer-events: auto;
+}
+
+.confirmBtn {
+    padding: 5px 20px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.cancelBtn {
+    padding: 5px 15px;
+    background-color: white;
+    color: #4b5563;
+    border: 1px solid #d1d5db;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.mapWrapper {
+  background-color: #fff;
+  height: 100%;
+  width: 100%;
+  padding-top: 60px; 
+  overflow-y: auto;
+  position: relative;
+}
+
+.header {
+  background-color: #136A97; /* Your requested theme color */
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed; /* Relative to wrapper, doesn't hide navbar */
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+.headerTitle {
+  color: white;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* Bottom Sheet Positioning */
+.bottomSheet {
+    position: fixed;
+    bottom: 60px; 
+    left: 0;
+    width: 100%;
+    background: white;
+    z-index: 500; 
+    border-radius: 20px 20px 0 0;
+    transition: height 0.3s ease-out;
+}
+
+.peek { height: 180px; } /* Shows the handle and first card */
+.expanded { height: 70vh; } /* Covers most of the map */
+
+.sheetHandle {
+    padding: 12px;
+    display: flex;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.handleBar {
+    width: 40px;
+    height: 5px;
+    background: #ccc;
+    border-radius: 10px;
+}
+
+/* Tab Toggle Styling (Red/White) */
+.sheetHeader {
+    display: flex;
+    align-items: center;
+    padding: 0 20px 15px;
+    gap: 15px;
+}
+
+.tabToggle {
+    flex: 1;
+    display: flex;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.tabToggle button {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    background: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.tabToggle .activeToggle {
+    background: #D32F2F; /* Red color from screenshot */
+    color: white;
+}
+
+/* Activity Card Styling */
+.scrollList {
+    overflow-y: auto;
+    padding: 0 15px 80px; /* Space for navbar */
+}
+
+.activityCard {
+    border: 2px solid #D32F2F; /* Red border */
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.cardBadges {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 5px;
+}
+
+.urgentBadge { background: #ef5350; color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+.medicalBadge { background: #5c6bc0; color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+
+.cardTitle { margin: 0; font-size: 18px; }
+.cardMeta { color: #666; margin: 4px 0; font-size: 14px; }
+.cardFooter { background: #f0f0f0; padding: 4px 10px; font-size: 12px; margin-top: 8px; }
+
+.rotate90 { transform: rotate(90deg); color: #333; }

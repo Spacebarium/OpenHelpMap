@@ -3,52 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no "/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>openhelpmap</title>
     <style>
-      body,html {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-      }
-
-      #compatibility-warning {
-        display: none;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        width: 100vw;
-        background-color: #1a1a1a;
-        color: white;
-        text-align: center;
-        padding: 20px;
-        font-family: sans-serif;
-        position: fixed;
-        top: 0;
-        left: 0;
-        z-index: 9999;
-      }
-
-      /* Logic: If width < 375 OR height < 667, show the warning and hide the app */
-      @media (max-width: 374px), (max-height: 666px) {
-        #compatibility-warning {
-          display: flex;
-        }
-        #root {
-          display: none;
-        }
+      body {
+        margin: 0 !important;
+        padding: 0 !important;
       }
     </style>
   </head>
   <body>
-    <div id="compatibility-warning">
-      <h2>⚠️ Not Compatible</h2>
-      <p>Your screen size is too small for this application.</p>
-      <p>Minimum required dimensions: 375 x 667 (iPhone SE).</p>
-    </div>
-
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

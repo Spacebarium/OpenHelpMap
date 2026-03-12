@@ -1,0 +1,78 @@
+.registerPageWrapper{
+  width: 100vw;
+  height: 100vh;
+  background-image: url('../../assets/map-bg.png'); /* Use your map image */
+  background-size: cover;
+  background-position: center;
+  justify-content: center;
+  align-items: center;
+}
+
+.registerContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: center;
+}
+
+.title {
+  color: #1e3a1e;
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  color: #666;
+  font-size: 0.9rem;
+  margin-top: 0.01rem;
+}
+
+.inputGroup {
+  width: 100%;
+  margin-bottom: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  font-weight: bold;
+}
+
+.label {
+  color: black;
+  font-weight: bold;
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+  align-self: flex-start;
+  background-color: whitesmoke;
+}
+
+.textInput, .submitButton{
+  width: 100%;
+  padding: 15px 20px;
+  border-radius: 30px;
+  border: none;
+  background: white;
+  font-size: 1rem;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  box-sizing: border-box;
+}
+
+.submitButton {
+  background-color: #136A97;
+  font-weight: bold;
+  color: white;
+}
+
+.form{
+  width: 90%;
+}
+
+.loginLink {
+  font-weight: bold;
+  color: #1e3a1e;
+  cursor: pointer;
+}
+
+.footer {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  color: #666;
+}

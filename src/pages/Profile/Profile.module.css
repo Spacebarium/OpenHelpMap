@@ -80,7 +80,7 @@
   overflow: hidden;
 }
 
-.mainActionBtn, .menuItem {
+.mainActionBtn, .menuItem , .editProfileBtn, .notificationBtn{
   width: 100%;
   background-color: #136A97; /* Darker teal/blue from design */
   border: none;
@@ -129,11 +129,9 @@
   justify-content: center;
   width: 100%;
   background: none;
-  border: none;
-  padding: 20px 0; /* Vertical spacing as seen in screenshot */
-  margin-top: 10px;
+  padding: 0.3rem; 
   cursor: pointer;
-  gap: 12px;
+  align-self: flex-start;
 }
 
 .logoutIcon {

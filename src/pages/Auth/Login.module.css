@@ -1,0 +1,109 @@
+.loginPageWrapper {
+  width: 100vw;
+  height: 100vh;
+  background-image: url('../../assets/map-bg.png'); /* Use your map image */
+  background-size: cover;
+  background-position: center;
+  justify-content: center;
+  align-items: center;
+}
+
+.loginContainer * {
+      box-sizing: border-box;
+}
+
+.loginContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: center;
+}
+
+.title{
+  margin: 0;
+  margin-bottom: 2rem;
+  color: #4F6F80;
+}
+
+.inputGroup {
+  width: 100%;
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  color: black; 
+  font-weight: bold;
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+  align-self: flex-start;
+  background-color: whitesmoke;
+}
+
+.errorAlert{
+  background-color: white;
+  padding: 2px;
+  margin-bottom: 2rem;
+}
+
+.textInput, .submitButton {
+    width: 100%;
+    padding: 15px 20px; 
+    border-radius: 30px;
+    font-size: 1rem;
+    border: none;
+    font-family: inherit; 
+    align-items: center;
+}
+
+.submitButton{
+    margin-top: 4rem;
+    background-color: #136A97; 
+    font-weight: bold;
+    color: white;
+}
+
+.textInput {
+  background-color: white;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
+  outline: none;
+  display: block;
+}
+
+.footer {
+  margin-top: 2rem;
+  font-size: 1rem;
+  color: #666;
+}
+
+.form{
+  width: 90%;
+}
+
+.signUpLink {
+  font-weight: bold;
+  color: #1e3a1e;
+  cursor: pointer;
+}
+
+.passwordWrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.eyeIcon {
+  color: #666;
+}
+
+.eyeIconWrapper {
+  position: absolute;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  z-index: 5; 
+}

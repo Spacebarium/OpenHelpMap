@@ -1,38 +1,15 @@
 .appContainer {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  width: 100vw;
-  overflow: hidden;  
+    display: flex;
+    flex-direction: column;
+    height: 100dvh; /* Lock height to device screen */
+    width: 100vw;
+    overflow: hidden; /* Prevent the outer container from scrolling */
 }
 
 .mainContent {
-  flex: 1;
-  overflow-y: auto; 
-  position: relative;
-  padding-bottom: 70px;
-}
-
-.bottomNav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 70px;
-  background-color: #ffffff;
-  z-index: 9999;
-}
-
-.navItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: #757575;
-  cursor: pointer;
-  font-size: 0.7rem;
-  gap: 4px;
-}
-
-.navItem:hover {
-  color: #ee981c; /* Your orange theme color */
+    display: flex;
+    flex-direction: column;
+    flex: 1; /* Takes up all available space between top/bottom */
+    overflow-y: auto; /* Only the content scrolls, not the whole app */
+    position: relative;
 }

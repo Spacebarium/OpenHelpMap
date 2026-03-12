@@ -1,13 +1,13 @@
-import { Outlet } from 'react-router-dom';
-import styles from './AuthLayout.module.css';
-import logoImg from '../assets/logo.png';
+import { Outlet } from "react-router-dom";
+import styles from "./AuthLayout.module.css";
+import logoImg from "../assets/logo.png";
 
 const AuthLayout = () => {
-  return (
-        <div className={styles.authContainer}>     {/* Main background picture */}
+    return (
+        <div className={styles.authContainer}>
             <div className={styles.contentWrapper}>
-                    <img src={logoImg} alt="OpenHelpMap Logo" className={styles.logoImage} />
-                <Outlet />      {/* The Outlet is where your Login/Sign-up forms will appear */}
+                <img src={logoImg} alt="OpenHelpMap Logo" className={styles.logoImage} />
+                <Outlet />
             </div>
         </div>
     );
