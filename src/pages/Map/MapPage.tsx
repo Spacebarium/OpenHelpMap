@@ -49,11 +49,7 @@ export default function MapPage() {
 
     return (
         <div className={styles.mapWrapper}>
-            <div className={styles.header}>
-                <h2 className={styles.headerTitle}>Map</h2>
-            </div>
-            
-            <div style={{ height: "100%", width: "100%", position: "relative" }}>
+            <div style={{ height: "150%", width: "100%", position: "relative" }}>
                 <MapContainer
                     center={center}
                     zoom={12}

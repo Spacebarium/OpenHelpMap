@@ -32,3 +32,11 @@ export type NewOffer = Omit<OfferInsert, "id" | "created_at" | "user_id"> & {
 
 export type NewOfferPayload = Omit<NewOffer, "id" | "created_at" | "user_id" | "status">;
 
+// 1. Get the raw Row type from your database schema
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+
+// 2. Export it as a clean "Profile" type for your components to use
+export type Profile = ProfileRow;
+
+// 3. Optional: If you need a type for updating profiles later
+export type ProfileUpdate = Database["public"]["Tables"]["profiles"]["Update"];

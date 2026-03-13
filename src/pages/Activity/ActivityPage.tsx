@@ -6,12 +6,7 @@ const ActivityPage = () => {
   const [activeTab, setActiveTab] = useState("Tasks");
 
   return (
-    <div className={styles.activityWrapper}>
-      {/* Header Section */}
-      <div className={styles.header}>
-        <h2 className={styles.headerTitle}>Activity</h2>
-      </div>
-      
+    <div className={styles.activityWrapper}>  
       {/* Tabs Section */}
       <div className={styles.tabContainer}>
         <button 

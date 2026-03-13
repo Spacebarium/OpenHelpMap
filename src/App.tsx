@@ -15,6 +15,7 @@ import AlertsPage from "./pages/Alerts/AlertsPage";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import ActivityPage from "./pages/Activity/ActivityPage";
 import CreateRequestPage from "./pages/CreateRequest/CreateRequest";
+import EditProfile from "./pages/Profile/editProfile";
 
 function App() {
     return (
@@ -37,6 +38,7 @@ function App() {
                         <Route path="/create-request" element={<CreateRequestPage/>} />
                         <Route path="/alerts" element={<AlertsPage />} />
                         <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/edit-profile" element={<EditProfile/>} />
                     </Route>
                 </Route>
 

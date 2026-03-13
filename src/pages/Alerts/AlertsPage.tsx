@@ -4,11 +4,6 @@ import styles from "./Alerts.module.css";
 const AlertsPage = () => {
   return (
     <div className={styles.alertsWrapper}>
-      {/* Header Section */}
-      <div className={styles.header}>
-        <h2 className={styles.headerTitle}>Alerts</h2>
-      </div>
-
       {/* Content Section */}
       <div className={styles.content}>
         {/* Urgent Alert Card */}

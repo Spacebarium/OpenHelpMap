@@ -3,11 +3,6 @@ import styles from "./CreateRequest.module.css";
 const CreateRequestPage = () => {
   return (
     <div className={styles.createRequestWrapper}>
-      {/* Header Section */}
-      <div className={styles.header}>
-        <h2 className={styles.headerTitle}>Create Request</h2>
-      </div>
-
       {/* Main Content */}
       <div className={styles.content}>
         <h1 className={styles.mainTitle}>What do you need?</h1>
