@@ -95,6 +95,10 @@ values
     ('avatars', 'avatars', true)
 on conflict do nothing;
 
+create policy "avatars_public_select" on storage.objects for
+select
+    using (bucket_id = 'avatars');
+
 create policy "avatars_owner_insert" on storage.objects for insert to authenticated
 with
     check (

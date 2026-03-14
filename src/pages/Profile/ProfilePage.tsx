@@ -1,94 +1,99 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/services/supabase";
+import { useProfile } from "@/hooks/useProfile";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import { Edit2, User, Bell, Shield, Globe, LogOut, ChevronRight } from "lucide-react";
+import { getAvatarUrl } from "@/utils/avatars";
+import styles from "./ProfilePage.module.css";
 
-interface ProfileData {
-    id: string;
-    full_name: string | null;
-    phone_number: string | null;
-    email: string | null;
-}
-
-export default function Profile() {
+export default function ProfilePage() {
     const { user, signOut } = useAuth();
+    const { profile, loading, error } = useProfile();
     const navigate = useNavigate();
-    const [profile, setProfile] = useState<ProfileData | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        async function getProfile() {
-            if (!user) return;
-
-            setLoading(true);
-            setError(null);
-
-            // 1. Fetch Profile Data (from 'public.profiles')
-            const { data, error } = await supabase
-                .from("profiles")
-                .select("*")
-                .eq("id", user.id)
-                .single();
-
-            if (error) {
-                console.error("Error fetching profile:", error);
-                setError(error.message);
-            } else {
-                // 2. Combine with Auth Data (Email is in auth.users, not always in profiles)
-                setProfile({
-                    ...data,
-                    email: user.email || null,
-                });
-            }
-            setLoading(false);
-        }
-
-        getProfile();
-    }, [user]);
 
     const handleSignOut = async () => {
         await signOut();
         navigate("/login");
     };
 
-    if (loading) return <div>Loading profile...</div>;
-    if (!user) return <div>No user logged in.</div>;
+    if (loading) return <p className={styles.state}>Loading...</p>;
+    if (error) return <p className={styles.state}>Error: {error}</p>;
 
     return (
-        <div>
-            <h1>Profile Debug</h1>
+        <div className={styles.page}>
+            {/* Hero */}
+            <div className={styles.hero}>
+                <div className={styles.avatarRing}>
+                    <div className={styles.avatar}>
+                        {profile?.avatar_url ? (
+                            <img
+                                className={styles.avatarImg}
+                                src={getAvatarUrl(profile.avatar_url) ?? ""}
+                                alt="Avatar"
+                            />
+                        ) : (
+                            <div className={styles.avatar}>
+                                <User size={40} color="#fff" strokeWidth={1.5} />
+                            </div>
+                        )}
+                    </div>
+                    <button
+                        className={styles.avatarEdit}
+                        onClick={() => navigate("/edit-profile")}
+                        aria-label="Edit avatar"
+                    >
+                        <Edit2 size={12} color="#fff" />
+                    </button>
+                </div>
+                <h1 className={styles.name}>{profile?.full_name ?? "New User"}</h1>
+                <p className={styles.email}>{user?.email}</p>
+            </div>
 
-            {error && <div style={{ color: "red" }}>Error: {error}</div>}
+            {/* Menu */}
+            <div className={styles.section}>
+                <button className={styles.menuItem} onClick={() => navigate("/edit-profile")}>
+                    <div className={styles.menuIcon} data-color="blue">
+                        <User size={18} />
+                    </div>
+                    <span className={styles.menuLabel}>Edit Profile</span>
+                    <ChevronRight size={16} className={styles.chevron} />
+                </button>
+            </div>
 
-            {profile ? (
-                <ul>
-                    <li>
-                        <strong>Auth ID:</strong> {user.id}
-                    </li>
-                    <li>
-                        <strong>Email (Auth):</strong> {user.email}
-                    </li>
-                    <li>
-                        <strong>Full Name (DB):</strong> {profile.full_name}
-                    </li>
-                    <li>
-                        <strong>Phone (DB):</strong> {profile.phone_number}
-                    </li>
-                </ul>
-            ) : (
-                <p>No profile data found in database.</p>
-            )}
+            <div className={styles.section}>
+                <p className={styles.sectionTitle}>Settings</p>
+                <button className={styles.menuItem} disabled>
+                    <div className={styles.menuIcon} data-color="purple">
+                        <Bell size={18} />
+                    </div>
+                    <span className={styles.menuLabel}>Notifications</span>
+                    <ChevronRight size={16} className={styles.chevron} />
+                </button>
+                <button className={styles.menuItem} disabled>
+                    <div className={styles.menuIcon} data-color="green">
+                        <Shield size={18} />
+                    </div>
+                    <span className={styles.menuLabel}>Privacy & Security</span>
+                    <ChevronRight size={16} className={styles.chevron} />
+                </button>
+                <button className={styles.menuItem} disabled>
+                    <div className={styles.menuIcon} data-color="orange">
+                        <Globe size={18} />
+                    </div>
+                    <span className={styles.menuLabel}>Language</span>
+                    <ChevronRight size={16} className={styles.chevron} />
+                </button>
+            </div>
 
-            <hr />
-
-            <button onClick={handleSignOut}>Sign Out</button>
-
-            <br />
-            <br />
-
-            {/* Raw JSON Dump for debugging */}
-            <pre>{JSON.stringify(profile, null, 2)}</pre>
+            <div className={styles.section}>
+                <button className={styles.menuItem} onClick={handleSignOut}>
+                    <div className={styles.menuIcon} data-color="red">
+                        <LogOut size={18} />
+                    </div>
+                    <span className={styles.menuLabel} data-danger>
+                        Log Out
+                    </span>
+                </button>
+            </div>
         </div>
     );
 }

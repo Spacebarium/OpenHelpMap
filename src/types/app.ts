@@ -99,3 +99,9 @@ export function emptyDraftEntry(): DraftEntry {
         is_pickup_allowed: false,
     };
 }
+
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+
+export type Profile = ProfileRow;
+
+export type ProfileUpdate = Database["public"]["Tables"]["profiles"]["Update"];
