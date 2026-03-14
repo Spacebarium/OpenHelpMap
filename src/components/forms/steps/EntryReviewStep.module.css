@@ -1,0 +1,90 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.panels {
+    display: flex;
+    gap: 0;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.listPanel {
+    width: 170px;
+    flex-shrink: 0;
+    /* overflow: hidden; */
+    display: flex;
+    flex-direction: column;
+}
+
+.divider {
+    width: 1px;
+    background: #e5e7eb;
+    margin: 0 10px;
+    flex-shrink: 0;
+}
+
+.formPanel {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.empty {
+    font-size: 13px;
+    color: #9ca3af;
+    text-align: center;
+    margin-top: 24px;
+}
+
+.error {
+    font-size: 13px;
+    color: #ef4444;
+    margin: 0;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.cancelBtn {
+    padding: 10px 20px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+
+    :disabled {
+        opacity: 0.6;
+    }
+}
+
+.submitBtn {
+    flex: 1;
+    padding: 10px;
+    background: #2563eb;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+    
+    :disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}

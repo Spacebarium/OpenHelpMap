@@ -66,6 +66,10 @@ Deno.serve(async (req) => {
             return json({ error: "Missing text or type" }, 400);
         }
 
+        if (text.length > 500) {
+            return json({ error: "Input too long" }, 400);
+        }
+
         // --- Gemini ---
         const apiKey = Deno.env.get("GEMINI_API_KEY");
         if (!apiKey) throw new Error("Missing GEMINI_API_KEY secret");

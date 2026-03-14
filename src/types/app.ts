@@ -1,4 +1,6 @@
 import type { Database } from "./database.types";
+import type { AidCategory, RequestUrgency } from "@/constants/enums";
+import { AID_CATEGORY } from "@/constants/enums";
 
 export interface GeoJSONPoint {
     type: "Point";
@@ -67,3 +69,33 @@ export type ActivityTask = TaskRow & {
 
 type NotificationRow = Database["public"]["Tables"]["notifications"]["Row"];
 export type Notification = NotificationRow;
+
+export type AidType = "request" | "offer";
+
+export interface ParsedEntry {
+    title: string;
+    description: string;
+    category: AidCategory;
+    urgency_level?: RequestUrgency;
+    is_pickup_allowed?: boolean;
+    embedding?: number[];
+}
+
+export interface DraftEntry {
+    title: string;
+    description: string;
+    category: AidCategory;
+    urgency_level: "low" | "medium" | "high";
+    is_pickup_allowed: boolean;
+    embedding?: number[];
+}
+
+export function emptyDraftEntry(): DraftEntry {
+    return {
+        title: "",
+        description: "",
+        category: AID_CATEGORY.FOOD_WATER,
+        urgency_level: "medium",
+        is_pickup_allowed: false,
+    };
+}

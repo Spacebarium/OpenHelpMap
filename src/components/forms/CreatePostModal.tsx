@@ -1,306 +1,198 @@
 import { useState } from "react";
+import type { DraftEntry, GeoJSONPoint, NewRequest, NewOffer } from "@/types/app";
+import { emptyDraftEntry } from "@/types/app";
+import { parseAidInput } from "@/services/parseAidInput";
+import AiPromptStep from "./steps/AiPromptStep";
+import EntryReviewStep from "./steps/EntryReviewStep";
+import Toast from "../ui/Toast";
 import styles from "./CreatePostModal.module.css";
-import { AID_CATEGORY, type AidCategory } from "@/constants/enums";
-import { CATEGORY_LABELS } from "@/constants/labels";
-import type { GeoJSONPoint, NewRequest, NewOffer } from "@/types/app";
-import { parseAidInput, type ParsedEntry } from "@/services/parseAidInput";
+
+type Step = "ai_prompt" | "review";
 
 interface Props {
     type: "request" | "offer";
-    coords: [number, number]; // [lat, lng]
-    createRequest: (
-        payload: NewRequest,
-    ) => Promise<{ success: boolean; data?: unknown; error?: string }>;
-    createOffer: (
-        payload: NewOffer,
-    ) => Promise<{ success: boolean; data?: unknown; error?: string }>;
+    coords: [number, number];
+    createRequest: (payload: NewRequest) => Promise<{ success: boolean; error?: string }>;
+    createOffer: (payload: NewOffer) => Promise<{ success: boolean; error?: string }>;
     onClose: () => void;
     onSuccess: () => void;
 }
 
-export default function CreatePostModal({ type, coords, createRequest, createOffer, onClose, onSuccess }: Props) {
-    const [step, setStep] = useState<"ai_prompt" | "manual_entry">("ai_prompt");
+export default function CreatePostModal({
+    type,
+    coords,
+    createRequest,
+    createOffer,
+    onClose,
+    onSuccess,
+}: Props) {
+    const [step, setStep] = useState<Step>("ai_prompt");
     const [aiText, setAiText] = useState("");
     const [aiLoading, setAiLoading] = useState(false);
     const [aiError, setAiError] = useState<string | null>(null);
 
-    // When AI returns multiple entries, we queue them and submit one at a time.
-    // The user can review/edit each entry before it's submitted.
-    const [pendingEntries, setPendingEntries] = useState<ParsedEntry[]>([]);
-    const [currentEntryIndex, setCurrentEntryIndex] = useState(0);
-
-    // Shared fields
-    const [title, setTitle] = useState("");
-    const [description, setDescription] = useState("");
-    const [category, setCategory] = useState<AidCategory>(AID_CATEGORY.FOOD_WATER);
-
-    // Type-specific fields
-    const [urgencyLevel, setUrgencyLevel] = useState<"low" | "medium" | "high">("medium");
-    const [isPickupAllowed, setIsPickupAllowed] = useState(false);
-
-    const [submitError, setSubmitError] = useState<string | null>(null);
-
-    // ── Helpers ──────────────────────────────────────────────────────────────
-
-    function populateFormFromEntry(entry: ParsedEntry) {
-        setTitle(entry.title);
-        setDescription(entry.description);
-        setCategory(entry.category as AidCategory);
-        if (type === "request") {
-            setUrgencyLevel(entry.urgency_level ?? "medium");
-        } else {
-            setIsPickupAllowed(entry.is_pickup_allowed ?? false);
-        }
-    }
-
-    function resetForm() {
-        setTitle("");
-        setDescription("");
-        setCategory(AID_CATEGORY.FOOD_WATER);
-        setUrgencyLevel("medium");
-        setIsPickupAllowed(false);
-        setSubmitError(null);
-    }
+    const [entries, setEntries] = useState<DraftEntry[]>([emptyDraftEntry()]);
+    const [selectedIndex, setSelectedIndex] = useState(0);
+    const [submitting, setSubmitting] = useState(false);
+    const [toastError, setToastError] = useState<string | null>(null);
 
     // ── AI Step ───────────────────────────────────────────────────────────────
 
-    const handleAiParse = async () => {
+    const handleParse = async () => {
         if (!aiText.trim()) return;
-
         setAiLoading(true);
         setAiError(null);
 
         try {
-            const entries = await parseAidInput(aiText, type, coords);
-
-            if (entries.length === 0) {
-                setAiError("AI could not identify any entries. Please try again or use manual entry.");
+            const parsed = await parseAidInput(aiText, type);
+            if (parsed.length === 0) {
+                setAiError("AI could not identify any entries. Try again or use manual entry.");
                 return;
             }
-
-            setPendingEntries(entries);
-            setCurrentEntryIndex(0);
-            populateFormFromEntry(entries[0]);
-            setStep("manual_entry");
+            setEntries(
+                parsed.map((e) => ({
+                    title: e.title,
+                    description: e.description,
+                    category: e.category,
+                    urgency_level: e.urgency_level ?? "medium",
+                    is_pickup_allowed: e.is_pickup_allowed ?? false,
+                    embedding: e.embedding,
+                })),
+            );
+            setSelectedIndex(0);
+            setStep("review");
         } catch (err) {
-            setAiError(err instanceof Error ? err.message : "Something went wrong with the AI. Please try manual entry.");
+            setAiError(
+                err instanceof Error ? err.message : "Something went wrong. Try manual entry.",
+            );
         } finally {
             setAiLoading(false);
         }
     };
 
     const handleSkipToManual = () => {
-        setPendingEntries([]);
-        setCurrentEntryIndex(0);
-        resetForm();
-        setStep("manual_entry");
+        setEntries([emptyDraftEntry()]);
+        setSelectedIndex(0);
+        setStep("review");
     };
 
-    // ── Submit Step ───────────────────────────────────────────────────────────
+    // ── Entry Management ──────────────────────────────────────────────────────
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setSubmitError(null);
+    const handleAddEntry = () => {
+        const updated = [...entries, emptyDraftEntry()];
+        setEntries(updated);
+        setSelectedIndex(updated.length - 1);
+    };
+
+    const handleDeleteEntry = (index: number) => {
+        if (entries.length === 1) return; // keep at least one
+        const updated = entries.filter((_, i) => i !== index);
+        setEntries(updated);
+        setSelectedIndex(Math.min(selectedIndex, updated.length - 1));
+    };
+
+    const handleChangeEntry = (updated: DraftEntry) => {
+        setEntries((prev) => prev.map((e, i) => (i === selectedIndex ? updated : e)));
+    };
+
+    // ── Submit ────────────────────────────────────────────────────────────────
+
+    const validateEntries = (): string | null => {
+        for (let i = 0; i < entries.length; i++) {
+            const e = entries[i];
+            if (!e.title.trim()) return `Entry ${i + 1} is missing a title.`;
+            if (!e.description.trim()) return `Entry ${i + 1} is missing a description.`;
+        }
+        return null;
+    };
+
+    const handleSubmitAll = async () => {
+        const validationError = validateEntries();
+        if (validationError) {
+            setToastError(validationError);
+            return;
+        }
+        setSubmitting(true);
 
         const location: GeoJSONPoint = {
             type: "Point",
-            coordinates: [coords[1], coords[0]], // flip to [lng, lat] for GeoJSON
+            coordinates: [coords[1], coords[0]],
         };
 
-        const basePayload = { title, description, category, location };
+        for (const entry of entries) {
+            const base = {
+                title: entry.title,
+                description: entry.description,
+                category: entry.category,
+                location,
+            };
 
-        let result: { success: boolean; data?: unknown; error?: string };
+            const result =
+                type === "request"
+                    ? await createRequest({
+                          ...base,
+                          urgency_level: entry.urgency_level,
+                      } as NewRequest)
+                    : await createOffer({
+                          ...base,
+                          is_pickup_allowed: entry.is_pickup_allowed,
+                      } as NewOffer);
 
-        if (type === "request") {
-            result = await createRequest({
-                ...basePayload,
-                urgency_level: urgencyLevel,
-            } as NewRequest);
-        } else {
-            result = await createOffer({
-                ...basePayload,
-                is_pickup_allowed: isPickupAllowed,
-            } as NewOffer);
+            if (!result.success) {
+                setToastError(result.error ?? "One or more entries failed to submit.");
+                setSubmitting(false);
+                return;
+            }
         }
 
-        if (!result.success) {
-            setSubmitError(result.error ?? "Submission failed. Please try again.");
-            return;
-        }
-
-        // If there are more AI-parsed entries left, move to the next one
-        const nextIndex = currentEntryIndex + 1;
-        if (pendingEntries.length > 0 && nextIndex < pendingEntries.length) {
-            setCurrentEntryIndex(nextIndex);
-            populateFormFromEntry(pendingEntries[nextIndex]);
-            setSubmitError(null);
-        } else {
-            onSuccess();
-        }
+        setSubmitting(false);
+        onSuccess();
     };
-
-    // ── Progress label for multi-entry AI results ─────────────────────────────
-
-    const multiEntryLabel =
-        pendingEntries.length > 1
-            ? `Entry ${currentEntryIndex + 1} of ${pendingEntries.length}`
-            : null;
 
     // ── Render ────────────────────────────────────────────────────────────────
 
     return (
         <div className={styles.modalBackdrop}>
             <div className={styles.modalContent}>
-                <h2>{type === "request" ? "Create a Request" : "Offer Help"}</h2>
-
-                {/* ── AI Prompt Step ── */}
-                {step === "ai_prompt" && (
-                    <div className={styles.aiSection}>
-                        <p>
-                            Briefly describe what you {type === "request" ? "need" : "can provide"}.
-                            The AI will fill in the form for you.
-                        </p>
-                        <textarea
-                            value={aiText}
-                            onChange={(e) => setAiText(e.target.value)}
-                            placeholder={
-                                type === "request"
-                                    ? "e.g., I need clean drinking water and some bandages..."
-                                    : "e.g., I have a truck and can deliver food and blankets..."
-                            }
-                            rows={4}
-                            disabled={aiLoading}
-                        />
-                        {aiError && (
-                            <p className={styles.errorText}>{aiError}</p>
-                        )}
-                        <div className={styles.buttonGroup}>
-                            <button
-                                onClick={handleAiParse}
-                                className={styles.primaryBtn}
-                                disabled={aiLoading || !aiText.trim()}
-                            >
-                                {aiLoading ? "Parsing..." : "Parse with AI"}
-                            </button>
-                            <button
-                                onClick={handleSkipToManual}
-                                className={styles.secondaryBtn}
-                                disabled={aiLoading}
-                            >
-                                Manual Entry
-                            </button>
-                            <button
-                                onClick={onClose}
-                                className={styles.cancelBtn}
-                                disabled={aiLoading}
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </div>
+                {toastError && (
+                    <Toast
+                        type="error"
+                        message={toastError}
+                        duration={3000}
+                        onDismiss={() => setToastError(null)}
+                    />
                 )}
 
-                {/* ── Manual Entry Step ── */}
-                {step === "manual_entry" && (
-                    <form onSubmit={handleSubmit} className={styles.formSection}>
+                <h2 className={styles.title}>
+                    {type === "request" ? "Request Help" : "Offer Help"}
+                </h2>
 
-                        {/* Show progress indicator when reviewing AI-parsed entries */}
-                        {multiEntryLabel && (
-                            <p className={styles.entryProgress}>
-                                {multiEntryLabel} — review and submit each entry
-                            </p>
-                        )}
+                {step === "ai_prompt" && (
+                    <AiPromptStep
+                        type={type}
+                        value={aiText}
+                        loading={aiLoading}
+                        error={aiError}
+                        onChange={setAiText}
+                        onParse={handleParse}
+                        onSkip={handleSkipToManual}
+                        onCancel={onClose}
+                    />
+                )}
 
-                        <div className={styles.fieldGroup}>
-                            <label>Title</label>
-                            <input
-                                required
-                                value={title}
-                                onChange={(e) => setTitle(e.target.value)}
-                            />
-                        </div>
-
-                        <div className={styles.fieldGroup}>
-                            <label>Description</label>
-                            <textarea
-                                required
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                                rows={3}
-                            />
-                        </div>
-
-                        <div className={styles.rowGroup}>
-                            <div className={styles.fieldGroup}>
-                                <label>Category</label>
-                                <select
-                                    required
-                                    value={category}
-                                    onChange={(e) => setCategory(e.target.value as AidCategory)}
-                                >
-                                    {Object.values(AID_CATEGORY).map((value) => (
-                                        <option key={value} value={value}>
-                                            {CATEGORY_LABELS[value]}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
-
-                        {type === "request" && (
-                            <div className={styles.fieldGroup}>
-                                <label>Urgency Level</label>
-                                <select
-                                    value={urgencyLevel}
-                                    onChange={(e) =>
-                                        setUrgencyLevel(e.target.value as "low" | "medium" | "high")
-                                    }
-                                >
-                                    <option value="low">Low</option>
-                                    <option value="medium">Medium</option>
-                                    <option value="high">High</option>
-                                </select>
-                            </div>
-                        )}
-
-                        {type === "offer" && (
-                            <div className={styles.checkboxGroup}>
-                                <label>
-                                    <input
-                                        type="checkbox"
-                                        checked={isPickupAllowed}
-                                        onChange={(e) => setIsPickupAllowed(e.target.checked)}
-                                    />
-                                    Allow pickup at this location
-                                </label>
-                            </div>
-                        )}
-
-                        {submitError && (
-                            <p className={styles.errorText}>{submitError}</p>
-                        )}
-
-                        <div className={styles.buttonGroup}>
-                            {/* Only show Back if not mid-way through an AI entry queue */}
-                            {pendingEntries.length === 0 && (
-                                <button
-                                    type="button"
-                                    onClick={() => setStep("ai_prompt")}
-                                    className={styles.secondaryBtn}
-                                >
-                                    Back
-                                </button>
-                            )}
-                            <button type="button" onClick={onClose} className={styles.cancelBtn}>
-                                Cancel
-                            </button>
-                            <button type="submit" className={styles.primaryBtn}>
-                                {pendingEntries.length > 1 && currentEntryIndex < pendingEntries.length - 1
-                                    ? "Submit & Next"
-                                    : "Submit to Map"}
-                            </button>
-                        </div>
-                    </form>
+                {step === "review" && (
+                    <EntryReviewStep
+                        type={type}
+                        entries={entries}
+                        selectedIndex={selectedIndex}
+                        submitting={submitting}
+                        onSelectEntry={setSelectedIndex}
+                        onAddEntry={handleAddEntry}
+                        onDeleteEntry={handleDeleteEntry}
+                        onChangeEntry={handleChangeEntry}
+                        onSubmitAll={handleSubmitAll}
+                        onCancel={onClose}
+                    />
                 )}
             </div>
         </div>

@@ -137,6 +137,7 @@ export default function MapPage() {
         <div style={{ height: "100%", width: "100%", position: "relative" }}>
             {isLoading && <Toast type="loading" message="Loading map data..." />}
             {errorMessage && <Toast type="error" message={errorMessage} />}
+            
             {!isLoading && requests.length === 0 && offers.length === 0 && (
                 <Toast type="info" message="No active posts in this area." />
             )}
