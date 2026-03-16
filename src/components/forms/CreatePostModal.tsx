@@ -56,7 +56,6 @@ export default function CreatePostModal({
                     category: e.category,
                     urgency_level: e.urgency_level ?? "medium",
                     is_pickup_allowed: e.is_pickup_allowed ?? false,
-                    embedding: e.embedding,
                 })),
             );
             setSelectedIndex(0);
