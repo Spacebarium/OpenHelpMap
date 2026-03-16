@@ -590,7 +590,7 @@ create or replace function public.match_posts(
 returns table (id uuid, similarity float)
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
     if p_table = 'visible_requests' then

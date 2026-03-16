@@ -64,6 +64,12 @@ export default function FeedView({
             return true;
         })
         .sort((a, b) => {
+            if (filters.searchResultIds !== null) {
+                return (
+                    filters.searchResultIds.indexOf(a.data.id) -
+                    filters.searchResultIds.indexOf(b.data.id)
+                );
+            }
             const urgencyDiff =
                 URGENCY_RANK[a.data.urgency_level] - URGENCY_RANK[b.data.urgency_level];
             if (urgencyDiff !== 0) return urgencyDiff;
@@ -80,7 +86,15 @@ export default function FeedView({
             if (filters.pickupOnly && !data.is_pickup_allowed) return false;
             return true;
         })
-        .sort((a, b) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0));
+        .sort((a, b) => {
+            if (filters.searchResultIds !== null) {
+                return (
+                    filters.searchResultIds.indexOf(a.data.id) -
+                    filters.searchResultIds.indexOf(b.data.id)
+                );
+            }
+            return (a.distanceKm ?? 0) - (b.distanceKm ?? 0);
+        });
 
     return (
         <div className={styles.container}>
