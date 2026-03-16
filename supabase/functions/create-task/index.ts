@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
         if (request_id) {
             const { data: request, error } = await serviceClient
                 .from("requests")
-                .select("user_id")
+                .select("user_id, status")
                 .eq("id", request_id)
                 .single();
 
@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
         } else {
             const { data: offer, error } = await serviceClient
                 .from("offers")
-                .select("user_id")
+                .select("user_id, status")
                 .eq("id", offer_id)
                 .single();
 
