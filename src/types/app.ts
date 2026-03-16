@@ -78,7 +78,6 @@ export interface ParsedEntry {
     category: AidCategory;
     urgency_level?: RequestUrgency;
     is_pickup_allowed?: boolean;
-    embedding?: number[];
 }
 
 export interface DraftEntry {
@@ -87,7 +86,6 @@ export interface DraftEntry {
     category: AidCategory;
     urgency_level: "low" | "medium" | "high";
     is_pickup_allowed: boolean;
-    embedding?: number[];
 }
 
 export function emptyDraftEntry(): DraftEntry {

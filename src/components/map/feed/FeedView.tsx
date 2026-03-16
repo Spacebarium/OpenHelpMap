@@ -1,7 +1,10 @@
+import { useState } from "react";
 import type { Request, Offer } from "@/types/app";
 import { getDistanceKm } from "@/utils/distance";
+import { isFiltersEmpty, emptyFilters, type FeedFilters } from "@/types/filters";
 import RequestFeedItem from "./RequestFeedItem";
 import OfferFeedItem from "./OfferFeedItem";
+import FilterPanel from "./FilterPanel";
 import styles from "./FeedView.module.css";
 
 interface Props {
@@ -20,7 +23,7 @@ const URGENCY_RANK: Record<string, number> = {
     low: 2,
 };
 
-const MAX_DISTANCE_KM = 10;
+const DEFAULT_MAX_DISTANCE_KM = 10;
 
 export default function FeedView({
     requests,
@@ -31,15 +34,26 @@ export default function FeedView({
     onSelectOffer,
     onTabChange,
 }: Props) {
+    const [filters, setFilters] = useState<FeedFilters>(emptyFilters());
+    const [filterOpen, setFilterOpen] = useState(false);
+
     const getDistance = (coordinates: [number, number]): number | null => {
         if (!userLocation) return null;
         const [lng, lat] = coordinates;
         return getDistanceKm(userLocation[0], userLocation[1], lat, lng);
     };
 
+    const maxDist = filters.maxDistance ?? DEFAULT_MAX_DISTANCE_KM;
+    const hasActiveFilters = !isFiltersEmpty(filters);
+
     const sortedRequests = [...requests]
         .map((r) => ({ data: r, distanceKm: getDistance(r.location.coordinates) }))
-        .filter(({ distanceKm }) => distanceKm === null || distanceKm <= MAX_DISTANCE_KM)
+        .filter(({ data, distanceKm }) => {
+            if (distanceKm !== null && distanceKm > maxDist) return false;
+            if (filters.categories.size > 0 && !filters.categories.has(data.category)) return false;
+            if (filters.urgency && data.urgency_level !== filters.urgency) return false;
+            return true;
+        })
         .sort((a, b) => {
             const urgencyDiff =
                 URGENCY_RANK[a.data.urgency_level] - URGENCY_RANK[b.data.urgency_level];
@@ -49,6 +63,12 @@ export default function FeedView({
 
     const sortedOffers = [...offers]
         .map((o) => ({ data: o, distanceKm: getDistance(o.location.coordinates) }))
+        .filter(({ data, distanceKm }) => {
+            if (distanceKm !== null && distanceKm > maxDist) return false;
+            if (filters.categories.size > 0 && !filters.categories.has(data.category)) return false;
+            if (filters.pickupOnly && !data.is_pickup_allowed) return false;
+            return true;
+        })
         .sort((a, b) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0));
 
     return (
@@ -67,39 +87,56 @@ export default function FeedView({
                 >
                     Offers
                 </button>
-                <button className={styles.filterBtn}>⊿</button>
+                <button
+                    className={`${styles.filterBtn} ${hasActiveFilters ? styles.filterBtnActive : ""}`}
+                    onClick={() => setFilterOpen((prev) => !prev)}
+                >
+                    {hasActiveFilters ? "⊿•" : "⊿"}
+                </button>
             </div>
+
+            {/* Filter Panel */}
+            {filterOpen && (
+                <FilterPanel
+                    activeTab={activeTab}
+                    filters={filters}
+                    onChange={setFilters}
+                    onClose={() => setFilterOpen(false)}
+                />
+            )}
 
             {/* Feed */}
-            <div className={styles.feed}>
-                {activeTab === "requests" &&
-                    (sortedRequests.length === 0 ? (
-                        <p className={styles.empty}>No open requests within {MAX_DISTANCE_KM}km</p>
-                    ) : (
-                        sortedRequests.map(({ data, distanceKm }) => (
-                            <RequestFeedItem
-                                key={data.id}
-                                data={data}
-                                distanceKm={distanceKm}
-                                onSelect={onSelectRequest}
-                            />
-                        ))
-                    ))}
+            {!filterOpen && (
+                <div className={styles.feed}>
+                    {activeTab === "requests" &&
+                        (sortedRequests.length === 0 ? (
+                            <p className={styles.empty}>No requests match your filters.</p>
+                        ) : (
+                            sortedRequests.map(({ data, distanceKm }) => (
+                                <RequestFeedItem
+                                    key={data.id}
+                                    data={data}
+                                    distanceKm={distanceKm}
+                                    onSelect={onSelectRequest}
+                                />
+                            ))
+                        ))}
 
-                {activeTab === "offers" &&
-                    (sortedOffers.length === 0 ? (
-                        <p className={styles.empty}>No available offers nearby</p>
-                    ) : (
-                        sortedOffers.map(({ data, distanceKm }) => (
-                            <OfferFeedItem
-                                key={data.id}
-                                data={data}
-                                distanceKm={distanceKm}
-                                onSelect={onSelectOffer}
-                            />
-                        ))
-                    ))}
-            </div>
+                    {activeTab === "offers" &&
+                        (sortedOffers.length === 0 ? (
+                            <p className={styles.empty}>No offers match your filters.</p>
+                        ) : (
+                            sortedOffers.map(({ data, distanceKm }) => (
+                                <OfferFeedItem
+                                    key={data.id}
+                                    data={data}
+                                    distanceKm={distanceKm}
+                                    onSelect={onSelectOffer}
+                                />
+                            ))
+                        ))}
+                </div>
+            )}
         </div>
     );
 }

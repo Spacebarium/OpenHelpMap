@@ -27,7 +27,6 @@ export interface ParsedEntry {
     category: Category;
     urgency_level?: UrgencyLevel;
     is_pickup_allowed?: boolean;
-    embedding?: number[];
 }
 
 function buildPrompt(userText: string, aidType: AidType): string {
@@ -70,13 +69,12 @@ Deno.serve(async (req) => {
             return json({ error: "Input too long" }, 400);
         }
 
-        // --- Gemini ---
         const apiKey = Deno.env.get("GEMINI_API_KEY");
         if (!apiKey) throw new Error("Missing GEMINI_API_KEY secret");
 
         const gemini = new GoogleGenerativeAI(apiKey);
         const model = gemini.getGenerativeModel({
-            model: "gemini-3.1-flash-lite-preview",
+            model: "gemini-2.0-flash",
             generationConfig: { responseMimeType: "application/json" },
         });
 
@@ -95,33 +93,21 @@ Deno.serve(async (req) => {
             throw new Error("AI did not return an entries array");
         }
 
-        // --- Embeddings (only for "other" category) ---
-        const session = new Supabase.ai.Session("gte-small");
+        const entries: ParsedEntry[] = parsed.entries.map((entry) => {
+            const base: ParsedEntry = {
+                title: entry.title,
+                description: entry.description,
+                category: entry.category,
+            };
 
-        const entries: ParsedEntry[] = await Promise.all(
-            parsed.entries.map(async (entry) => {
-                const base: ParsedEntry = {
-                    title: entry.title,
-                    description: entry.description,
-                    category: entry.category,
-                };
+            if (type === "request") {
+                base.urgency_level = entry.urgency_level ?? "medium";
+            } else {
+                base.is_pickup_allowed = entry.is_pickup_allowed ?? false;
+            }
 
-                if (type === "request") {
-                    base.urgency_level = entry.urgency_level ?? "medium";
-                } else {
-                    base.is_pickup_allowed = entry.is_pickup_allowed ?? false;
-                }
-
-                if (entry.category === "other") {
-                    base.embedding = (await session.run(`${entry.title} ${entry.description}`, {
-                        mean_pool: true,
-                        normalize: true,
-                    })) as number[];
-                }
-
-                return base;
-            }),
-        );
+            return base;
+        });
 
         return json({ entries }, 200);
     } catch (err) {

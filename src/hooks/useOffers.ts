@@ -100,6 +100,13 @@ export function useOffers() {
                     .single();
 
                 if (error) throw error;
+
+                if (data?.id) {
+                    supabase.functions.invoke("generate-embedding", {
+                        body: { post_id: data.id, type: "offer" },
+                    });
+                }
+
                 return { success: true, data };
             } catch (err) {
                 console.error("Error creating offer:", err);
