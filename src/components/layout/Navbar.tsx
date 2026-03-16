@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Map, ClipboardList, CirclePlus, Bell, User } from "lucide-react";
+import { Map, ClipboardList, Bell, User } from "lucide-react";
 import styles from "./Navbar.module.css";
 
 const Navbar = () => {
