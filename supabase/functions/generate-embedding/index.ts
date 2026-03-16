@@ -1,5 +1,6 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+const session = new Supabase.ai.Session("gte-small");
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -35,7 +36,6 @@ Deno.serve(async (req) => {
         if (fetchError || !post) return json({ error: "Post not found" }, 404);
 
         // --- Generate embedding ---
-        const session = new Supabase.ai.Session("gte-small");
         const embedding = (await session.run(`${post.title} ${post.description}`, {
             mean_pool: true,
             normalize: true,
@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
         // --- Store embedding ---
         const { error: updateError } = await serviceClient
             .from(table)
-            .update({ embedding: JSON.stringify(embedding) })
+            .update({ embedding })
             .eq("id", post_id);
 
         if (updateError) throw updateError;

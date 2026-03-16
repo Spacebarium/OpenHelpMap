@@ -578,3 +578,39 @@ after insert
 or
 update of status on public.tasks for each row
 execute function public.handle_task_notifications ();
+
+-- =========================================================================
+
+create or replace function public.match_posts(
+    p_table text,
+    p_embedding vector(384),
+    p_match_count int,
+    p_status text
+)
+returns table (id uuid, similarity float)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+    if p_table = 'visible_requests' then
+        return query
+        select r.id, 1 - (r.embedding <=> p_embedding) as similarity
+        from public.requests r
+        where r.deleted_at is null
+          and r.status = p_status
+          and r.embedding is not null
+        order by r.embedding <=> p_embedding
+        limit p_match_count;
+    elsif p_table = 'visible_offers' then
+        return query
+        select o.id, 1 - (o.embedding <=> p_embedding) as similarity
+        from public.offers o
+        where o.deleted_at is null
+          and o.status = p_status
+          and o.embedding is not null
+        order by o.embedding <=> p_embedding
+        limit p_match_count;
+    end if;
+end;
+$$;

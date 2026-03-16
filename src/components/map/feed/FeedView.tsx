@@ -43,12 +43,21 @@ export default function FeedView({
         return getDistanceKm(userLocation[0], userLocation[1], lat, lng);
     };
 
+    const handleTabChange = (tab: "requests" | "offers") => {
+        onTabChange(tab);
+        if (tab !== activeTab) {
+            setFilters((prev) => ({ ...prev, query: "", searchResultIds: null }));
+        }
+    };
+
     const maxDist = filters.maxDistance ?? DEFAULT_MAX_DISTANCE_KM;
     const hasActiveFilters = !isFiltersEmpty(filters);
 
     const sortedRequests = [...requests]
         .map((r) => ({ data: r, distanceKm: getDistance(r.location.coordinates) }))
         .filter(({ data, distanceKm }) => {
+            if (filters.searchResultIds !== null && !filters.searchResultIds.includes(data.id))
+                return false;
             if (distanceKm !== null && distanceKm > maxDist) return false;
             if (filters.categories.size > 0 && !filters.categories.has(data.category)) return false;
             if (filters.urgency && data.urgency_level !== filters.urgency) return false;
@@ -64,6 +73,8 @@ export default function FeedView({
     const sortedOffers = [...offers]
         .map((o) => ({ data: o, distanceKm: getDistance(o.location.coordinates) }))
         .filter(({ data, distanceKm }) => {
+            if (filters.searchResultIds !== null && !filters.searchResultIds.includes(data.id))
+                return false;
             if (distanceKm !== null && distanceKm > maxDist) return false;
             if (filters.categories.size > 0 && !filters.categories.has(data.category)) return false;
             if (filters.pickupOnly && !data.is_pickup_allowed) return false;
@@ -77,13 +88,13 @@ export default function FeedView({
             <div className={styles.tabBar}>
                 <button
                     className={`${styles.tab} ${activeTab === "requests" ? styles.tabActiveRequest : ""}`}
-                    onClick={() => onTabChange("requests")}
+                    onClick={() => handleTabChange("requests")}
                 >
                     Requests
                 </button>
                 <button
                     className={`${styles.tab} ${activeTab === "offers" ? styles.tabActiveOffer : ""}`}
-                    onClick={() => onTabChange("offers")}
+                    onClick={() => handleTabChange("offers")}
                 >
                     Offers
                 </button>

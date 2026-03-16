@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
 
         const gemini = new GoogleGenerativeAI(apiKey);
         const model = gemini.getGenerativeModel({
-            model: "gemini-2.0-flash",
+            model: "gemini-3.1-flash-lite-preview",
             generationConfig: { responseMimeType: "application/json" },
         });
 

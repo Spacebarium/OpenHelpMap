@@ -6,6 +6,7 @@ export interface FeedFilters {
     urgency: RequestUrgency | null;
     pickupOnly: boolean;
     query: string;
+    searchResultIds: string[] | null; // null = no search active
 }
 
 export function emptyFilters(): FeedFilters {
@@ -15,6 +16,7 @@ export function emptyFilters(): FeedFilters {
         urgency: null,
         pickupOnly: false,
         query: "",
+        searchResultIds: null,
     };
 }
 
@@ -24,6 +26,7 @@ export function isFiltersEmpty(filters: FeedFilters): boolean {
         filters.maxDistance === null &&
         filters.urgency === null &&
         !filters.pickupOnly &&
-        filters.query.trim() === ""
+        filters.query.trim() === "" &&
+        filters.searchResultIds === null
     );
 }
